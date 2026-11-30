@@ -1,0 +1,13 @@
+{
+  "internalName": "Proyecto uno",
+  "order": 1,
+  "title": {
+    "es": "Proyecto uno",
+    "en": "Project one"
+  },
+  "summary": {
+    "es": "Descripción de ejemplo, editable desde el admin.",
+    "en": "Sample description, editable from the admin."
+  },
+  "image": null
+}

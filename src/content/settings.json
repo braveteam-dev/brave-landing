@@ -1,0 +1,23 @@
+{
+  "siteName": "Brave",
+  "tagline": {
+    "es": "Landing institucional de Brave.",
+    "en": "Brave's institutional site."
+  },
+  "ctaDemo": {
+    "label": {
+      "es": "Solicitá tu demo",
+      "en": "Request a demo"
+    },
+    "url": "mailto:contacto@brave.ar?subject=Demo"
+  },
+  "ctaMeeting": {
+    "label": {
+      "es": "Agendá una reunión",
+      "en": "Book a meeting"
+    },
+    "url": "mailto:contacto@brave.ar?subject=Reunión"
+  },
+  "linkedin": "",
+  "instagram": ""
+}

@@ -1,0 +1,13 @@
+{
+  "internalName": "Producto dos",
+  "order": 2,
+  "title": {
+    "es": "Producto dos",
+    "en": "Product two"
+  },
+  "summary": {
+    "es": "Descripción de ejemplo, editable desde el admin.",
+    "en": "Sample description, editable from the admin."
+  },
+  "image": null
+}

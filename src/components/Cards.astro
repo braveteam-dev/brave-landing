@@ -1,0 +1,22 @@
+---
+import type { Lang } from '../i18n/ui';
+import type { Localized } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  items: { slug: string; title: Localized; summary: Localized; image: string | null }[];
+}
+const { lang, items } = Astro.props;
+---
+
+<div class="grid">
+  {
+    items.map((item) => (
+      <article class="card">
+        {item.image && <img src={item.image} alt="" loading="lazy" />}
+        <h3>{item.title[lang]}</h3>
+        <p>{item.summary[lang]}</p>
+      </article>
+    ))
+  }
+</div>

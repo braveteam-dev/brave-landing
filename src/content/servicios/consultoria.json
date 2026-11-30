@@ -1,0 +1,13 @@
+{
+  "internalName": "Consultoría",
+  "order": 1,
+  "title": {
+    "es": "Consultoría",
+    "en": "Consulting"
+  },
+  "summary": {
+    "es": "Descripción de ejemplo, editable desde el admin.",
+    "en": "Sample description, editable from the admin."
+  },
+  "image": null
+}
