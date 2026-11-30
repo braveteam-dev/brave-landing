@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Production Worker: built from `main`, serves the public domain.
+  "name": "brave-landing",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  "env": {
+    // Test Worker: built from `develop` (deploy with `wrangler deploy --env test`).
+    "test": {
+      "name": "brave-landing-test"
+    }
+  }
+}
