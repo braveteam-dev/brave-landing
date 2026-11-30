@@ -1,0 +1,32 @@
+---
+import { languages, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+}
+const { lang, title } = Astro.props;
+
+// Production is the build of the `main` branch on Cloudflare.
+// Any other build (develop = test, feature branches, local) is hidden from search engines.
+const branch = process.env.CF_PAGES_BRANCH ?? process.env.WORKERS_CI_BRANCH ?? '';
+const isProduction = branch === 'main';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!isProduction && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+  </head>
+  <body>
+    <nav>
+      {Object.entries(languages).map(([code, label]) => (
+        <a href={`/${code}/`} aria-current={code === lang ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <slot />
+  </body>
+</html>
