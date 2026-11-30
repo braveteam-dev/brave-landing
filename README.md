@@ -13,6 +13,10 @@ Sitio en Astro, bilingüe (español / inglés).
 Flujo: `feature/*` → PR a `develop` (test) → PR de `develop` a `main` (producción).
 Solo la build de `main` es indexable por buscadores.
 
+Hosting: Cloudflare Workers (assets estáticos), configurado en `wrangler.jsonc`.
+- Producción: Worker `brave-landing`, rama `main`, deploy `npx wrangler deploy`.
+- Test: Worker `brave-landing-test`, rama `develop`, deploy `npx wrangler deploy --env test`.
+
 ## Desarrollo local
 
 ```bash
