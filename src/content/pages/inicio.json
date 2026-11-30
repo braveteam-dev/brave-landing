@@ -1,0 +1,22 @@
+{
+  "heroTitle": {
+    "es": "Tecnología que impulsa tu negocio",
+    "en": "Technology that drives your business"
+  },
+  "heroSubtitle": {
+    "es": "Texto de ejemplo: reemplazalo desde el admin con la propuesta de valor de Brave.",
+    "en": "Sample text: replace it from the admin with Brave's value proposition."
+  },
+  "servicesTitle": {
+    "es": "Servicios",
+    "en": "Services"
+  },
+  "productsTitle": {
+    "es": "Productos",
+    "en": "Products"
+  },
+  "projectsTitle": {
+    "es": "Proyectos",
+    "en": "Projects"
+  }
+}

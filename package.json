@@ -6,10 +6,17 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:test": "CLOUDFLARE_ENV=test astro build",
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "@astrojs/cloudflare": "^14.4.9",
+    "@astrojs/react": "^7.1.9",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "astro": "^7.4.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "wrangler": "^4.169.1"

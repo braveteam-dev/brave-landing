@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cards from '../../components/Cards.astro';
+import Cta from '../../components/Cta.astro';
+import { langs, t, sectionPath, type Lang } from '../../i18n/ui';
+import { getHome, getItems } from '../../lib/content';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const home = await getHome();
+const blocks = [
+  { section: 'servicios', title: home.servicesTitle, items: await getItems('servicios'), gray: false },
+  { section: 'productos', title: home.productsTitle, items: await getItems('productos'), gray: true },
+  { section: 'proyectos', title: home.projectsTitle, items: await getItems('proyectos'), gray: false },
+] as const;
+---
+
+<Base lang={lang} description={home.heroSubtitle[lang]}>
+  <section class="section section--dark hero">
+    <div class="container">
+      <h1>{home.heroTitle[lang]}</h1>
+      <p class="lead">{home.heroSubtitle[lang]}</p>
+      <Cta lang={lang} />
+    </div>
+  </section>
+
+  {
+    blocks.map((b) => (
+      <section class={`section${b.gray ? ' section--gray' : ''}`}>
+        <div class="container">
+          <div class="section-head">
+            <h2>{b.title[lang]}</h2>
+            <a class="link-arrow" href={sectionPath(lang, b.section)}>
+              {t(lang, 'home.seeAll')} →
+            </a>
+          </div>
+          <Cards lang={lang} items={b.items.slice(0, 3)} />
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .hero h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    max-width: 16ch;
+  }
+  .hero h1::after {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 6px;
+    margin-top: 1.5rem;
+    background: var(--yellow);
+    border-radius: 3px;
+  }
+</style>

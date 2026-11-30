@@ -1,0 +1,13 @@
+{
+  "internalName": "Soporte",
+  "order": 3,
+  "title": {
+    "es": "Soporte",
+    "en": "Support"
+  },
+  "summary": {
+    "es": "Descripción de ejemplo, editable desde el admin.",
+    "en": "Sample description, editable from the admin."
+  },
+  "image": null
+}

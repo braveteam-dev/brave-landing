@@ -1,0 +1,15 @@
+---
+import type { Lang } from '../i18n/ui';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { ctaDemo, ctaMeeting } = await getSettings();
+---
+
+<div class="actions">
+  {ctaDemo.url && <a class="btn btn--primary" href={ctaDemo.url}>{ctaDemo.label[lang]}</a>}
+  {ctaMeeting.url && <a class="btn btn--outline" href={ctaMeeting.url}>{ctaMeeting.label[lang]}</a>}
+</div>

@@ -1,16 +1,26 @@
 ---
-import { languages, type Lang } from '../i18n/ui';
+import '../styles/global.css';
+import { langs, sections, t, homePath, sectionPath, type Lang, type Section } from '../i18n/ui';
+import { getSettings } from '../lib/content';
 
 interface Props {
   lang: Lang;
-  title: string;
+  title?: string;
+  description?: string;
+  /** Section this page belongs to, used for the active menu item and the language switch. */
+  section?: Section;
 }
-const { lang, title } = Astro.props;
+const { lang, title, description, section } = Astro.props;
+const settings = await getSettings();
 
 // Production is the build of the `main` branch on Cloudflare.
 // Any other build (develop = test, feature branches, local) is hidden from search engines.
 const branch = process.env.CF_PAGES_BRANCH ?? process.env.WORKERS_CI_BRANCH ?? '';
 const isProduction = branch === 'main';
+
+const pageTitle = title ? `${title} · ${settings.siteName}` : settings.siteName;
+const altPath = (l: Lang) => (section ? sectionPath(l, section) : homePath(l));
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -19,19 +29,258 @@ const isProduction = branch === 'main';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!isProduction && <meta name="robots" content="noindex, nofollow" />}
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={altPath(l)} />)}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    {!isProduction && (
-      <div style="background:#f59e0b;color:#000;padding:4px 12px;font:600 13px/1.4 system-ui,sans-serif;text-align:center">
-        Ambiente de test{branch ? ` · rama ${branch}` : ' · local'}
+    {
+      !isProduction && (
+        <div class="env-banner">Ambiente de test{branch ? ` · rama ${branch}` : ' · local'}</div>
+      )
+    }
+
+    <header class="header">
+      <div class="container header__inner">
+        <a href={homePath(lang)} class="logo" aria-label={settings.siteName}>
+          {settings.siteName.toUpperCase()}<span class="logo__dot">.</span>
+        </a>
+
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+        <label for="nav-toggle" class="nav-toggle__label" aria-label={t(lang, 'a11y.menu')}>
+          <span></span><span></span><span></span>
+        </label>
+
+        <nav class="nav" aria-label={t(lang, 'a11y.menu')}>
+          <ul>
+            {
+              sections.map((s) => (
+                <li>
+                  <a href={sectionPath(lang, s)} aria-current={s === section ? 'page' : undefined}>
+                    {t(lang, `nav.${s}`)}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="nav__end">
+            <div class="lang" role="group" aria-label={t(lang, 'a11y.lang')}>
+              {
+                langs.map((l) => (
+                  <a href={altPath(l)} hreflang={l} aria-current={l === lang ? 'true' : undefined}>
+                    {l.toUpperCase()}
+                  </a>
+                ))
+              }
+            </div>
+            {
+              settings.ctaDemo.url && (
+                <a class="btn btn--primary" href={settings.ctaDemo.url}>
+                  {settings.ctaDemo.label[lang]}
+                </a>
+              )
+            }
+          </div>
+        </nav>
       </div>
-    )}
-    <nav>
-      {Object.entries(languages).map(([code, label]) => (
-        <a href={`/${code}/`} aria-current={code === lang ? 'page' : undefined}>{label}</a>
-      ))}
-    </nav>
-    <slot />
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div>
+          <a href={homePath(lang)} class="logo">
+            {settings.siteName.toUpperCase()}<span class="logo__dot">.</span>
+          </a>
+          <p>{settings.tagline[lang]}</p>
+        </div>
+        <ul class="footer__links">
+          {sections.map((s) => <li><a href={sectionPath(lang, s)}>{t(lang, `nav.${s}`)}</a></li>)}
+          {settings.linkedin && <li><a href={settings.linkedin} rel="noopener">LinkedIn</a></li>}
+          {settings.instagram && <li><a href={settings.instagram} rel="noopener">Instagram</a></li>}
+        </ul>
+      </div>
+      <div class="container footer__legal">© {year} {settings.siteName}. {t(lang, 'footer.rights')}</div>
+    </footer>
   </body>
 </html>
+
+<style>
+  .env-banner {
+    background: var(--yellow);
+    color: var(--black);
+    padding: 4px 16px;
+    font: 700 12px/1.4 var(--font);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  .header {
+    background: var(--black);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 68px;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: var(--white);
+  }
+  .logo__dot {
+    color: var(--yellow);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+  }
+  .nav ul a {
+    text-decoration: none;
+    font-weight: 500;
+    color: var(--gray-300);
+    padding: 0.25rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  .nav ul a:hover,
+  .nav ul a[aria-current='page'] {
+    color: var(--white);
+    border-bottom-color: var(--yellow);
+  }
+  .nav__end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .lang {
+    display: flex;
+    border: 1px solid var(--gray-700);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lang a {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--gray-300);
+  }
+  .lang a[aria-current='true'] {
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  .nav-toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-toggle__label {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .nav-toggle__label span {
+    width: 22px;
+    height: 2px;
+    background: var(--white);
+  }
+
+  @media (max-width: 900px) {
+    .nav-toggle__label {
+      display: flex;
+    }
+    .nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--black);
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1rem var(--gutter) 1.5rem;
+      border-top: 1px solid var(--gray-900);
+    }
+    .nav-toggle:checked ~ .nav {
+      display: flex;
+    }
+    .nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    .nav ul a {
+      display: block;
+      padding: 0.75rem 0;
+    }
+    .nav__end {
+      justify-content: space-between;
+      padding-top: 1rem;
+    }
+  }
+
+  .footer {
+    background: var(--black);
+    color: var(--gray-300);
+    padding: 3rem 0 1.5rem;
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .footer p {
+    margin: 0.5rem 0 0;
+    max-width: 40ch;
+  }
+  .footer__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.5rem 2rem;
+  }
+  .footer__links a {
+    text-decoration: none;
+  }
+  .footer__links a:hover {
+    color: var(--yellow);
+  }
+  .footer__legal {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-900);
+    font-size: 0.85rem;
+    color: var(--gray-500);
+  }
+</style>

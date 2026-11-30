@@ -1,0 +1,50 @@
+{
+  "title": {
+    "es": "Nosotros",
+    "en": "About us"
+  },
+  "intro": {
+    "es": "Contá acá la historia de Brave.",
+    "en": "Tell Brave's story here."
+  },
+  "mission": {
+    "es": "Nuestra misión (texto de ejemplo).",
+    "en": "Our mission (sample text)."
+  },
+  "vision": {
+    "es": "Nuestra visión (texto de ejemplo).",
+    "en": "Our vision (sample text)."
+  },
+  "values": [
+    {
+      "title": {
+        "es": "Compromiso",
+        "en": "Commitment"
+      },
+      "text": {
+        "es": "Descripción del valor.",
+        "en": "Value description."
+      }
+    },
+    {
+      "title": {
+        "es": "Innovación",
+        "en": "Innovation"
+      },
+      "text": {
+        "es": "Descripción del valor.",
+        "en": "Value description."
+      }
+    },
+    {
+      "title": {
+        "es": "Transparencia",
+        "en": "Transparency"
+      },
+      "text": {
+        "es": "Descripción del valor.",
+        "en": "Value description."
+      }
+    }
+  ]
+}
