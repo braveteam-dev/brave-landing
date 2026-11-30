@@ -23,3 +23,12 @@ Hosting: Cloudflare Workers (assets estáticos), configurado en `wrangler.jsonc`
 npm install
 npm run dev
 ```
+
+### Configuración en Cloudflare (Workers Builds)
+
+| Worker | Production branch | Deploy command | Previews |
+|---|---|---|---|
+| `brave-landing` | `main` | `npx wrangler deploy` | Activadas (una URL por rama) |
+| `brave-landing-test` | `develop` | `npx wrangler deploy --env test` | Desactivadas |
+
+"Retry build" recompila el mismo commit y rama; para publicar `main` hace falta un commit nuevo en `main` (vía PR desde `develop`).
