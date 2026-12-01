@@ -1,0 +1,54 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const words =
+  lang === 'es'
+    ? ['Sitio en obra', 'Casco obligatorio', 'Estamos construyendo algo bravo', 'Volvé pronto']
+    : ['Site under construction', 'Hard hats required', 'Building something brave', 'Come back soon'];
+// The sequence is repeated so the loop has no visible seam.
+const run = [...words, ...words, ...words, ...words];
+---
+
+<div class="tape" aria-hidden="true">
+  <div class="tape__track">
+    {run.map((w) => <span>{w}</span>)}
+  </div>
+</div>
+
+<style>
+  .tape {
+    overflow: hidden;
+    background: repeating-linear-gradient(-45deg, var(--yellow) 0 22px, var(--black) 22px 44px);
+    padding: 6px 0;
+  }
+  .tape__track {
+    display: flex;
+    width: max-content;
+    animation: tape 40s linear infinite;
+  }
+  .tape span {
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 18px;
+    margin-right: 28px;
+    white-space: nowrap;
+  }
+  @keyframes tape {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tape__track {
+      animation: none;
+    }
+  }
+</style>
