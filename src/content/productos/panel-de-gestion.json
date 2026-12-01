@@ -1,0 +1,13 @@
+{
+  "internalName": "Panel de gestión",
+  "order": 2,
+  "title": {
+    "es": "Panel de gestión",
+    "en": "Management dashboard"
+  },
+  "summary": {
+    "es": "Métricas, reportes y control en un solo lugar. Estamos levantando la última columna.",
+    "en": "Metrics, reports and control in one place. We're raising the last column."
+  },
+  "image": null
+}

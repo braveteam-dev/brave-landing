@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { langs, sections, t, homePath, sectionPath, type Lang, type Section } from '../i18n/ui';
 import { getSettings } from '../lib/content';
+import ConstructionTape from '../components/ConstructionTape.astro';
 
 interface Props {
   lang: Lang;
@@ -90,6 +91,7 @@ const year = new Date().getFullYear();
         </nav>
       </div>
     </header>
+    <ConstructionTape lang={lang} />
 
     <main>
       <slot />

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Cards from '../../components/Cards.astro';
 import Cta from '../../components/Cta.astro';
+import HeroArt from '../../components/HeroArt.astro';
 import { langs, t, sectionPath, type Lang } from '../../i18n/ui';
 import { getHome, getItems } from '../../lib/content';
 
@@ -20,10 +21,13 @@ const blocks = [
 
 <Base lang={lang} description={home.heroSubtitle[lang]}>
   <section class="section section--dark hero">
-    <div class="container">
-      <h1>{home.heroTitle[lang]}</h1>
-      <p class="lead">{home.heroSubtitle[lang]}</p>
-      <Cta lang={lang} />
+    <div class="container hero__grid">
+      <div>
+        <h1>{home.heroTitle[lang]}</h1>
+        <p class="lead">{home.heroSubtitle[lang]}</p>
+        <Cta lang={lang} />
+      </div>
+      <HeroArt />
     </div>
   </section>
 
@@ -37,7 +41,7 @@ const blocks = [
               {t(lang, 'home.seeAll')} →
             </a>
           </div>
-          <Cards lang={lang} items={b.items.slice(0, 3)} />
+          <Cards lang={lang} kind={b.section} items={b.items.slice(0, 3)} />
         </div>
       </section>
     ))
@@ -45,6 +49,17 @@ const blocks = [
 </Base>
 
 <style>
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  @media (max-width: 860px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+  }
   .hero h1 {
     font-size: clamp(2.25rem, 6vw, 4rem);
     max-width: 16ch;

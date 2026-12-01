@@ -42,7 +42,7 @@ const intro = about?.intro[lang] ?? contact?.intro[lang];
     isList && (
       <section class="section">
         <div class="container">
-          <Cards lang={lang} items={items} />
+          <Cards lang={lang} kind={section as 'servicios' | 'productos' | 'proyectos'} items={items} />
         </div>
       </section>
     )
