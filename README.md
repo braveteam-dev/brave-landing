@@ -38,6 +38,6 @@ npm run dev
 - Panel: `/keystatic`. El modelo de contenido está en `keystatic.config.ts`; cada texto tiene versión en español e inglés.
 - El contenido vive en `src/content/` (JSON) y las imágenes en `public/images/`.
 - En local (`npm run dev`) el admin guarda directamente en los archivos.
-- En los sitios publicados guarda a través de Keystatic Cloud: definir la variable de build
-  `PUBLIC_KEYSTATIC_CLOUD_PROJECT` (formato `equipo/proyecto`) en ambos Workers.
+- En los sitios publicados (test.brave.ar, brave.ar) guarda a través de Keystatic Cloud,
+  proyecto `brave/brave-landing` (configurado en `keystatic.config.ts`).
 - Cada guardado es un commit en GitHub, que dispara un nuevo build.

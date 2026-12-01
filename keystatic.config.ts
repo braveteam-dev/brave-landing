@@ -41,15 +41,12 @@ const itemCollection = (label: string, path: string, imageDir: string) =>
     },
   });
 
-// In the deployed sites the admin saves through Keystatic Cloud: set PUBLIC_KEYSTATIC_CLOUD_PROJECT
-// (e.g. "brave/brave-landing") as a build variable once the Keystatic Cloud project exists.
-// Without it (local development) the admin writes the content files directly.
-// This file also runs in the browser, so it reads the variable through import.meta.env.
-const cloudProject: string | undefined = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT;
-
+// Deployed sites (test.brave.ar, brave.ar) save through Keystatic Cloud, which commits to GitHub.
+// `astro dev` writes the content files directly (local mode). This file also runs in the browser,
+// so it reads the mode through import.meta.env.
 export default config({
-  storage: cloudProject ? { kind: 'cloud' } : { kind: 'local' },
-  ...(cloudProject ? { cloud: { project: cloudProject } } : {}),
+  storage: import.meta.env.DEV ? { kind: 'local' } : { kind: 'cloud' },
+  cloud: { project: 'brave/brave-landing' },
   ui: {
     brand: { name: 'Brave · Admin' },
     navigation: {
