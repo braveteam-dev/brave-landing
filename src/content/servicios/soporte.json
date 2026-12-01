@@ -1,0 +1,13 @@
+{
+  "internalName": "Soporte",
+  "order": 3,
+  "title": {
+    "es": "Soporte",
+    "en": "Support"
+  },
+  "summary": {
+    "es": "Cuando algo cruje, estamos. Mantenimiento y acompañamiento después del lanzamiento.",
+    "en": "When something creaks, we're there. Maintenance and support after launch."
+  },
+  "image": null
+}

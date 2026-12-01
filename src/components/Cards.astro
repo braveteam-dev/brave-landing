@@ -1,0 +1,28 @@
+---
+import CardArt from './CardArt.astro';
+import type { Lang } from '../i18n/ui';
+import type { Localized } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  kind: 'servicios' | 'productos' | 'proyectos';
+  items: { slug: string; title: Localized; summary: Localized; image: string | null }[];
+}
+const { lang, kind, items } = Astro.props;
+---
+
+<div class="grid">
+  {
+    items.map((item, i) => (
+      <article class="card">
+        {item.image ? (
+          <img src={item.image} alt="" loading="lazy" />
+        ) : (
+          <CardArt kind={kind} n={i} lang={lang} />
+        )}
+        <h3>{item.title[lang]}</h3>
+        <p>{item.summary[lang]}</p>
+      </article>
+    ))
+  }
+</div>

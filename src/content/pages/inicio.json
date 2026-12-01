@@ -1,0 +1,22 @@
+{
+  "heroTitle": {
+    "es": "Estamos construyendo algo bravo",
+    "en": "We're building something brave"
+  },
+  "heroSubtitle": {
+    "es": "Nuestro sitio está en obra: hay casco, planos y mucho café. Mientras terminamos, podés pedirnos una demo o agendar una charla con el equipo.",
+    "en": "Our site is under construction: hard hats, blueprints and lots of coffee. While we finish, you can request a demo or book a chat with the team."
+  },
+  "servicesTitle": {
+    "es": "Servicios (con casco puesto)",
+    "en": "Services (hard hats on)"
+  },
+  "productsTitle": {
+    "es": "Productos en el taller",
+    "en": "Products in the workshop"
+  },
+  "projectsTitle": {
+    "es": "Proyectos en obra",
+    "en": "Projects in progress"
+  }
+}

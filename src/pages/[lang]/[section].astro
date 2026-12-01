@@ -1,0 +1,148 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cards from '../../components/Cards.astro';
+import Cta from '../../components/Cta.astro';
+import { langs, sections, slugs, t, type Lang, type Section } from '../../i18n/ui';
+import { getHome, getAbout, getContact, getItems } from '../../lib/content';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    sections.map((section) => ({ params: { lang, section: slugs[section][lang] }, props: { section } })),
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { section } = Astro.props as { section: Section };
+
+const home = await getHome();
+const listTitles = {
+  servicios: home.servicesTitle,
+  productos: home.productsTitle,
+  proyectos: home.projectsTitle,
+} as const;
+const isList = section === 'servicios' || section === 'productos' || section === 'proyectos';
+const items = isList ? await getItems(section) : [];
+const about = section === 'nosotros' ? await getAbout() : null;
+const contact = section === 'contacto' ? await getContact() : null;
+
+const title = isList ? listTitles[section][lang] : (about?.title[lang] ?? contact?.title[lang] ?? '');
+const intro = about?.intro[lang] ?? contact?.intro[lang];
+---
+
+<Base lang={lang} title={title} section={section} description={intro}>
+  <section class="section section--dark page-hero">
+    <div class="container">
+      <span class="eyebrow">{t(lang, `nav.${section}`)}</span>
+      <h1>{title}</h1>
+      {intro && <p class="lead">{intro}</p>}
+    </div>
+  </section>
+
+  {
+    isList && (
+      <section class="section">
+        <div class="container">
+          <Cards lang={lang} kind={section as 'servicios' | 'productos' | 'proyectos'} items={items} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    about && (
+      <>
+        <section class="section">
+          <div class="container two-col">
+            <div>
+              <span class="eyebrow">{t(lang, 'about.mission')}</span>
+              <p class="lead">{about.mission[lang]}</p>
+            </div>
+            <div>
+              <span class="eyebrow">{t(lang, 'about.vision')}</span>
+              <p class="lead">{about.vision[lang]}</p>
+            </div>
+          </div>
+        </section>
+        {about.values.length > 0 && (
+          <section class="section section--gray">
+            <div class="container">
+              <h2>{t(lang, 'about.values')}</h2>
+              <div class="grid">
+                {about.values.map((v) => (
+                  <article class="card">
+                    <h3>{v.title[lang]}</h3>
+                    <p>{v.text[lang]}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </>
+    )
+  }
+
+  {
+    contact && (
+      <section class="section">
+        <div class="container">
+          <dl class="contact">
+            {contact.email && (
+              <div>
+                <dt>{t(lang, 'contact.email')}</dt>
+                <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+              </div>
+            )}
+            {contact.phone && (
+              <div>
+                <dt>{t(lang, 'contact.phone')}</dt>
+                <dd><a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></dd>
+              </div>
+            )}
+            {contact.address && (
+              <div>
+                <dt>{t(lang, 'contact.address')}</dt>
+                <dd>{contact.address}</dd>
+              </div>
+            )}
+          </dl>
+          <Cta lang={lang} />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .page-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+  .two-col {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .contact {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    margin: 0;
+  }
+  .contact dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+  }
+  .contact dd {
+    margin: 0.25rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .contact a {
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+</style>

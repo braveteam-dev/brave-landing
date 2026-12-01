@@ -1,0 +1,13 @@
+{
+  "internalName": "Desarrollo a medida",
+  "order": 2,
+  "title": {
+    "es": "Desarrollo a medida",
+    "en": "Custom development"
+  },
+  "summary": {
+    "es": "Construimos aplicaciones web y móviles a la medida de lo que necesitás. Con casco y con tests.",
+    "en": "We build web and mobile apps tailored to what you need. With hard hats and with tests."
+  },
+  "image": null
+}
