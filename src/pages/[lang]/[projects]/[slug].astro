@@ -1,0 +1,337 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectArt from '../../../components/ProjectArt.astro';
+import { langs, t, projectPath, projectsSlug, sectionHref, type Lang } from '../../../i18n/ui';
+import { getProjects, getProjectsSection, getSettings, contactHref } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return langs.flatMap((lang) =>
+    projects.map((project) => ({ params: { lang, projects: projectsSlug[lang], slug: project.slug } })),
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const projects = await getProjects();
+const index = projects.findIndex((p) => p.slug === Astro.params.slug);
+const p = projects[index];
+const [section, settings] = await Promise.all([getProjectsSection(), getSettings()]);
+const href = contactHref(settings, lang);
+
+// The next three projects, starting after this one and wrapping around.
+const related = Array.from({ length: Math.min(3, projects.length - 1) }, (_, k) => projects[(index + 1 + k) % projects.length]);
+
+const details = [
+  { label: t(lang, 'case.client'), value: p.details.client },
+  { label: t(lang, 'case.year'), value: p.details.year },
+  { label: t(lang, 'case.industry'), value: p.details.industry[lang] },
+  { label: t(lang, 'case.start'), value: p.details.startingPoint[lang] },
+  { label: t(lang, 'case.services'), value: p.details.services[lang] },
+  { label: t(lang, 'case.team'), value: p.details.team[lang] },
+].filter((d) => d.value);
+
+const alternates = Object.fromEntries(langs.map((l) => [l, projectPath(l, p.slug)])) as Record<Lang, string>;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base lang={lang} title={p.name} description={p.summary[lang]} alternates={alternates}>
+  <article class="case">
+    <header class="container case__head">
+      <a class="case__back" href={sectionHref(lang, 'proyectos', false)}>
+        <span aria-hidden="true">←</span>
+        {t(lang, 'case.back')}
+      </a>
+      {p.status === 'borrador' && <p class="case__draft">{t(lang, 'case.draft')}</p>}
+      <h1 data-reveal>{p.name}</h1>
+      <p class="case__summary" data-reveal style="--delay:0.08s">{p.summary[lang]}</p>
+      <div class="case__cover glass" data-reveal style="--delay:0.14s">
+        <ProjectArt src={p.cover.src} alt={p.cover.alt[lang]} name={p.name} loading="eager" />
+      </div>
+    </header>
+
+    <div class="container case__grid">
+      <aside class="case__details glass" aria-labelledby="details-title">
+        <h2 id="details-title">{t(lang, 'case.details')}</h2>
+        <dl>
+          {
+            details.map((d) => (
+              <div>
+                <dt>{d.label}</dt>
+                <dd>{d.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        {
+          p.details.link && (
+            <a class="btn btn--glass btn--sm" href={p.details.link} target="_blank" rel="noopener">
+              {t(lang, 'case.link')} <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+      </aside>
+
+      <div class="case__story">
+        <section class="block" data-reveal>
+          <h2>{p.problemTitle[lang]}</h2>
+          <p>{p.problemText[lang]}</p>
+          <div class="block__img glass">
+            <ProjectArt src={p.problemImage.src} alt={p.problemImage.alt[lang]} name={p.name} />
+          </div>
+        </section>
+
+        <section class="block" data-reveal>
+          <h2>{p.decisionsTitle[lang]}</h2>
+          <p>{p.decisionsText[lang]}</p>
+          {
+            p.decisionsImages.length > 0 && (
+              <div class="mosaic">
+                {p.decisionsImages.map((img, i) => (
+                  <div class:list={['mosaic__item glass', { 'mosaic__item--tall': i === 2 }]}>
+                    <ProjectArt src={img.src} alt={img.alt[lang]} name={p.name} index={pad(i + 1)} />
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </section>
+
+        <section class="block" data-reveal>
+          <h2>{p.resultsTitle[lang]}</h2>
+          <p>{p.resultsText[lang]}</p>
+        </section>
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="section related" aria-labelledby="related-title">
+          <div class="container">
+            <h2 id="related-title" class="section-title" data-reveal>
+              {section.relatedTitle[lang]}
+            </h2>
+            <ul class="related__grid">
+              {related.map((r, i) => (
+                <li data-reveal style={`--delay:${i * 0.08}s`}>
+                  <a class="rcard glass" href={projectPath(lang, r.slug)}>
+                    <div class="rcard__media">
+                      <ProjectArt src={r.cover.src} alt={r.cover.alt[lang]} name={r.name} />
+                    </div>
+                    <span class="rcard__name">{r.name}</span>
+                    <span class="rcard__see">
+                      {t(lang, 'project.see')} <span aria-hidden="true">→</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="container band glass" data-reveal>
+      <h2>{section.caseCta[lang]}</h2>
+      <a class="btn btn--primary" href={href}>{settings.ctaLabel[lang]}</a>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .case__head {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .case__back {
+    display: inline-flex;
+    gap: 0.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .case__back:hover {
+    color: var(--white);
+  }
+  .case__draft {
+    display: inline-block;
+    margin: 1rem 0 0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .case h1 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: clamp(2.6rem, 7vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .case__summary {
+    margin: 0 0 2.5rem;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 300;
+    color: var(--soft);
+    max-width: 50ch;
+  }
+  .case__cover {
+    border-radius: var(--radius);
+    padding: 10px;
+    aspect-ratio: 16 / 8;
+  }
+  .case__cover > :global(*) {
+    border-radius: calc(var(--radius) - 10px);
+  }
+
+  .case__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+  .case__details {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .case__details h2 {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .case__details dl {
+    margin: 0 0 1.25rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .case__details dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.15rem;
+  }
+  .case__details dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .case__story {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+  }
+  .block h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .block p {
+    margin: 0 0 1.75rem;
+    color: var(--soft);
+    font-weight: 300;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 60ch;
+  }
+  .block__img,
+  .mosaic__item {
+    border-radius: var(--radius);
+    padding: 8px;
+    overflow: hidden;
+  }
+  .block__img {
+    aspect-ratio: 16 / 9;
+  }
+  .block__img > :global(*),
+  .mosaic__item > :global(*) {
+    border-radius: calc(var(--radius) - 8px);
+  }
+  .mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1rem;
+    aspect-ratio: 16 / 11;
+  }
+  .mosaic__item--tall {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .related__grid {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .rcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    border-radius: var(--radius);
+    padding: 10px 10px 1.25rem;
+    color: inherit;
+    text-decoration: none;
+    height: 100%;
+  }
+  .rcard:hover,
+  .rcard:focus-visible {
+    border-color: rgba(255, 233, 0, 0.6);
+  }
+  .rcard__media {
+    aspect-ratio: 4 / 3;
+    border-radius: calc(var(--radius) - 10px);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+  .rcard__name {
+    padding-inline: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .rcard__see {
+    padding-inline: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    border-radius: var(--radius);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    margin-bottom: clamp(4rem, 8vw, 6rem);
+  }
+  .band h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 860px) {
+    .case__grid {
+      grid-template-columns: 1fr;
+    }
+    .case__details {
+      position: static;
+    }
+    .related__grid {
+      grid-template-columns: 1fr;
+    }
+    .case__cover {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

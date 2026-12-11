@@ -1,0 +1,337 @@
+---
+import Isotipo from './Isotipo.astro';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  hero: {
+    title: { es: string; en: string };
+    lead: { es: string; en: string };
+    leadStrong: { es: string; en: string };
+    text: { es: string; en: string };
+    tagline: { es: string; en: string };
+  };
+  cta: { href: string; label: string };
+}
+const { lang, hero, cta } = Astro.props;
+
+// Start position of each word around the empty center, taken from the Figma storyboard
+// (1280 × 800 frame, center at 640 × 366). `order` is the order in which they appear.
+const words = [
+  { key: 'hero.word.1', x: -20, y: -200, big: true, order: 2 },
+  { key: 'hero.word.2', x: 250, y: 30, big: true, order: 1 },
+  { key: 'hero.word.3', x: -150, y: 160, big: true, order: 3 },
+  { key: 'hero.word.4', x: -250, y: -60, big: false, order: 6 },
+  { key: 'hero.word.5', x: 120, y: -90, big: false, order: 4 },
+  { key: 'hero.word.6', x: 200, y: 185, big: false, order: 5 },
+] as const;
+---
+
+<section class="hero" id="top" data-hero>
+  <div class="hero__sticky">
+    <div class="hero__stage" aria-hidden="true">
+      {
+        words.map((w) => (
+          <span
+            class:list={['word', w.big ? 'word--big' : 'word--small']}
+            data-x={w.x}
+            data-y={w.y}
+            style={`--order:${w.order}`}
+          >
+            <span class="word__in">{t(lang, w.key)}</span>
+          </span>
+        ))
+      }
+      <div class="hero__iso"><Isotipo /></div>
+    </div>
+
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="label" data-line>{t(lang, 'label.inicio')}</p>
+        <h1>
+          <span class="hero__title" data-line>{hero.title[lang]}</span>
+          <span class="hero__lead" data-line>
+            {hero.lead[lang]} <strong>{hero.leadStrong[lang]}</strong>
+          </span>
+        </h1>
+        <p class="hero__text muted" data-line>{hero.text[lang]}</p>
+        <div data-line>
+          <a class="btn btn--primary" href={cta.href}>{cta.label}</a>
+        </div>
+      </div>
+      <div class="hero__slot"><Isotipo /></div>
+    </div>
+
+    <p class="hero__tagline" aria-hidden="true">{hero.tagline[lang]}</p>
+    <span class="hero__scroll" aria-hidden="true">{t(lang, 'hero.scroll')} ↓</span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+  .hero__sticky {
+    position: relative;
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 3rem 0;
+  }
+  /* Soft yellow halo behind the isotipo */
+  .hero__sticky::before {
+    content: '';
+    position: absolute;
+    width: 70vmin;
+    height: 70vmin;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle, rgba(255, 233, 0, 0.12), transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: 2rem;
+  }
+  .hero h1 {
+    margin: 0 0 1.5rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+  }
+  .hero__title {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(2.75rem, 7.5vw, 6rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 0.15em;
+  }
+  .hero__lead {
+    display: block;
+    font-size: clamp(1.35rem, 2.9vw, 2.35rem);
+    line-height: 1.25;
+    max-width: 24ch;
+    color: var(--soft);
+  }
+  .hero__lead strong {
+    font-weight: 800;
+    color: var(--white);
+  }
+  .hero__text {
+    max-width: 44ch;
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+  }
+  .hero__slot {
+    justify-self: center;
+    width: min(100%, 340px);
+    color: var(--white);
+  }
+  .hero__slot :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .hero__stage,
+  .hero__tagline,
+  .hero__scroll {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .hero__sticky {
+      align-items: flex-start;
+      padding-top: 2rem;
+    }
+    .hero__grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      text-align: center;
+    }
+    .hero__slot {
+      order: -1;
+      width: 150px;
+    }
+    .hero__lead,
+    .hero__text {
+      margin-inline: auto;
+    }
+  }
+
+  /* ---------- Animated version (JavaScript on, motion allowed) ---------- */
+  :global(.js-motion) .hero {
+    height: 380vh;
+  }
+  :global(.js-motion) .hero__sticky {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
+    min-height: 0;
+    padding: 0;
+    align-items: center;
+  }
+  :global(.js-motion) .hero__stage {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :global(.js-motion) .hero__slot {
+    visibility: hidden;
+  }
+  :global(.js-motion) .hero__copy [data-line] {
+    opacity: 0;
+  }
+  :global(.js-motion) .hero__tagline,
+  :global(.js-motion) .hero__scroll {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    margin: 0;
+  }
+  :global(.js-motion) .hero__tagline {
+    bottom: 13%;
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+    font-weight: 600;
+    color: var(--soft);
+  }
+  :global(.js-motion) .hero__scroll {
+    bottom: 6%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .word {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    white-space: nowrap;
+    font-weight: 800;
+    line-height: 1;
+    will-change: transform, opacity;
+  }
+  .word--big {
+    font-size: calc(40px * var(--fs, 1));
+    color: var(--white);
+  }
+  .word--small {
+    font-size: calc(22px * var(--fs, 1));
+    font-weight: 600;
+    color: var(--muted);
+  }
+  /* On load the words appear one by one, from blurred to sharp (~0.3 s apart, 0.6 s each). */
+  .word__in {
+    display: inline-block;
+    animation: word-in 0.6s var(--ease) both;
+    animation-delay: calc(0.25s + (var(--order) - 1) * 0.3s);
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+
+  .hero__iso {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: calc(300px * var(--fs, 1));
+    aspect-ratio: 360 / 455;
+    color: var(--white);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .hero__iso :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { onFrame, stickyProgress, motionEnabled, range, lerp, easeInOut, easeOut } from '../scripts/motion';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero && motionEnabled()) {
+    const stage = hero.querySelector<HTMLElement>('.hero__stage')!;
+    const words = [...hero.querySelectorAll<HTMLElement>('.word')].map((el, i) => {
+      const x = Number(el.dataset.x);
+      const y = Number(el.dataset.y);
+      return { el, x, y, angle: Math.atan2(y, x), radius: Math.hypot(x, y), dir: i % 2 ? -1 : 1 };
+    });
+    const iso = hero.querySelector<HTMLElement>('.hero__iso')!;
+    const slot = hero.querySelector<HTMLElement>('.hero__slot')!;
+    const lines = [...hero.querySelectorAll<HTMLElement>('.hero__copy [data-line]')];
+    const tagline = hero.querySelector<HTMLElement>('.hero__tagline')!;
+    const scrollHint = hero.querySelector<HTMLElement>('.hero__scroll')!;
+
+    // How far the words swirl around the center while they gather into the "b".
+    const SWIRL = Math.PI * 1.15;
+
+    onFrame(() => {
+      const p = stickyProgress(hero);
+      const stageBox = stage.getBoundingClientRect();
+      const sx = stageBox.width / 1280;
+      const sy = stageBox.height / 800;
+      const fs = Math.min(1.15, Math.max(0.55, Math.min(stageBox.width / 1100, sy)));
+      stage.style.setProperty('--fs', String(fs));
+
+      // States 2 → 3: the words turn along curved paths toward the center and fade out.
+      const swirl = easeInOut(range(p, 0.04, 0.46));
+      for (const w of words) {
+        const angle = w.angle + SWIRL * swirl * w.dir;
+        const radius = lerp(w.radius, w.radius * 0.12, swirl);
+        const tx = Math.cos(angle) * radius * Math.max(sx, 0.32);
+        const ty = Math.sin(angle) * radius * Math.max(sy, 0.5);
+        const rot = (SWIRL * swirl * w.dir * 180) / Math.PI * 0.45;
+        const fade = range(swirl, 0.55, 1);
+        w.el.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${lerp(1, 0.5, swirl)})`;
+        w.el.style.letterSpacing = `${0.28 * range(swirl, 0.2, 0.9)}em`;
+        w.el.style.opacity = String(1 - fade);
+        w.el.style.filter = fade > 0 ? `blur(${fade * 6}px)` : '';
+      }
+
+      // State 4: the isotipo forms where the words were, spinning in like a hurricane.
+      const form = easeOut(range(p, 0.22, 0.5));
+      // State 5: it slides to its final place (right on desktop, top on mobile).
+      const move = easeInOut(range(p, 0.55, 0.78));
+      const isoBox = iso.offsetWidth;
+      const slotBox = slot.getBoundingClientRect();
+      const cx = stageBox.left + stageBox.width / 2;
+      const cy = stageBox.top + stageBox.height * 0.46;
+      const dx = slotBox.left + slotBox.width / 2 - cx;
+      const dy = slotBox.top + slotBox.height / 2 - cy;
+      const endScale = slotBox.width / isoBox;
+      const scale = lerp(lerp(0.45, 1, form), endScale, move);
+      iso.style.opacity = String(form);
+      iso.style.transform = `translate(-50%, -50%) translate(${dx * move}px, ${dy * move}px) rotate(${lerp(-220, 0, form)}deg) scale(${scale})`;
+      iso.style.filter = form < 1 ? `blur(${(1 - form) * 10}px)` : '';
+
+      // The value proposition appears line by line, from blurred to sharp.
+      lines.forEach((line, i) => {
+        const r = easeOut(range(p, 0.6 + i * 0.04, 0.7 + i * 0.04));
+        line.style.opacity = String(r);
+        line.style.filter = r < 1 ? `blur(${(1 - r) * 12}px)` : '';
+        line.style.transform = r < 1 ? `translateY(${(1 - r) * 18}px)` : '';
+      });
+
+      tagline.style.opacity = String(1 - range(p, 0.52, 0.66));
+      scrollHint.style.opacity = String(1 - range(p, 0, 0.06));
+    });
+  }
+</script>

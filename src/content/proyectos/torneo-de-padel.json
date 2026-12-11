@@ -1,0 +1,91 @@
+{
+  "name": "Torneo de Pádel",
+  "status": "publicado",
+  "order": 4,
+  "summary": {
+    "es": "[Una línea que resume el proyecto]",
+    "en": "[One line that sums up the project]"
+  },
+  "cover": {
+    "src": null,
+    "alt": {
+      "es": "Pantallas de Torneo de Pádel",
+      "en": "Torneo de Pádel screens"
+    }
+  },
+  "details": {
+    "client": "[...]",
+    "year": "[...]",
+    "industry": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "startingPoint": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "services": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "team": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "link": null
+  },
+  "problemTitle": {
+    "es": "[El problema real detrás del pedido]",
+    "en": "[The real problem behind the request]"
+  },
+  "problemText": {
+    "es": "[Desde dónde se partió y qué necesitaba el cliente. Tono cercano, sin tecnicismos.]",
+    "en": "[Where we started and what the client needed. Warm tone, no jargon.]"
+  },
+  "problemImage": {
+    "src": null,
+    "alt": {
+      "es": "Imagen del proyecto Torneo de Pádel",
+      "en": "Torneo de Pádel project image"
+    }
+  },
+  "decisionsTitle": {
+    "es": "[Las decisiones que tomamos]",
+    "en": "[The decisions we made]"
+  },
+  "decisionsText": {
+    "es": "[Qué decidimos y por qué.]",
+    "en": "[What we decided and why.]"
+  },
+  "decisionsImages": [
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Torneo de Pádel 1",
+        "en": "Torneo de Pádel detail 1"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Torneo de Pádel 2",
+        "en": "Torneo de Pádel detail 2"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Torneo de Pádel 3",
+        "en": "Torneo de Pádel detail 3"
+      }
+    }
+  ],
+  "resultsTitle": {
+    "es": "[Los resultados]",
+    "en": "[The results]"
+  },
+  "resultsText": {
+    "es": "[Resultados medibles, incluida la accesibilidad.]",
+    "en": "[Measurable results, accessibility included.]"
+  }
+}

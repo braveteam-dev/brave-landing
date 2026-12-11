@@ -1,0 +1,26 @@
+{
+  "title": {
+    "es": "Detrás de BRAVE estoy yo!",
+    "en": "I'm the one behind BRAVE!"
+  },
+  "name": "Sabrina Pascual",
+  "role": {
+    "es": "Fundadora de BRAVE",
+    "en": "Founder of BRAVE"
+  },
+  "bio": {
+    "es": "Me entusiasman los proyectos que terminan formando parte de la vida de alguien. Esos que un día abrís y pensás: ¿cómo hacíamos esto antes?",
+    "en": "I love projects that end up becoming part of someone's life. The ones you open one day and think: how did we ever do this before?"
+  },
+  "photo": {
+    "src": null,
+    "alt": {
+      "es": "Foto de Sabrina Pascual",
+      "en": "Photo of Sabrina Pascual"
+    }
+  },
+  "talkLabel": {
+    "es": "Hablemos",
+    "en": "Let's talk"
+  }
+}

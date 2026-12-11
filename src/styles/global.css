@@ -1,20 +1,41 @@
-/* Brave brand tokens — provisional until the Figma variables arrive. */
+/*
+ * BRAVE brand tokens (Brandbook 01_07): black, gray #606060, white and yellow #ffe900.
+ * Yellow is "purely attentional": calls to action, halos and small highlights only.
+ * Gray #606060 has 3.3:1 contrast on black, so body copy on dark uses --muted (8:1).
+ */
 :root {
-  --black: #0b0b0c;
-  --ink: #16161a;
-  --yellow: #ffd100;
-  --yellow-strong: #f5c400;
-  --gray-900: #26262b;
-  --gray-700: #4a4a52;
-  --gray-500: #7d7d86;
-  --gray-300: #c9c9cf;
-  --gray-100: #f2f2f4;
+  --black: #000000;
+  --bg: #050505;
+  --ink: #0e0e0e;
+  --gray: #606060;
+  --muted: #a8a8a8;
+  --soft: #d6d6d6;
   --white: #ffffff;
+  --yellow: #ffe900;
 
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --radius: 12px;
-  --container: 1120px;
-  --gutter: clamp(16px, 4vw, 32px);
+  /* Frosted glass surfaces */
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-glow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 32px rgba(255, 255, 255, 0.035);
+  --blur: blur(18px) saturate(140%);
+
+  --font: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 28px;
+  --radius-sm: 18px;
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 76px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #141414;
+    --glass-strong: #1c1c1c;
+    --glass-line: #3a3a3a;
+    --blur: none;
+  }
 }
 
 *,
@@ -25,17 +46,27 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--header-h);
+  background: var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   margin: 0;
   font-family: var(--font);
-  color: var(--ink);
-  background: var(--white);
+  font-weight: 400;
+  color: var(--white);
+  background: var(--bg);
   line-height: 1.6;
+  overflow-x: clip;
 }
 
-img {
+img,
+svg {
   max-width: 100%;
   display: block;
 }
@@ -44,12 +75,23 @@ a {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 h1,
 h2,
 h3 {
-  line-height: 1.15;
+  font-weight: 800;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   margin: 0 0 0.5em;
+}
+
+p {
+  margin: 0 0 1em;
 }
 
 .container {
@@ -60,134 +102,150 @@ h3 {
 }
 
 .section {
-  padding: clamp(48px, 8vw, 96px) 0;
-}
-.section--gray {
-  background: var(--gray-100);
-}
-.section--dark {
-  background: var(--black);
-  color: var(--white);
+  padding: clamp(72px, 10vw, 128px) 0;
+  position: relative;
 }
 
-.eyebrow {
-  display: inline-block;
-  font-size: 0.8rem;
+.section-title {
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  max-width: 22ch;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gray-500);
-  margin-bottom: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
 }
-.section--dark .eyebrow {
-  color: var(--yellow);
-}
-
-.lead {
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  color: var(--gray-700);
-  max-width: 60ch;
-}
-.section--dark .lead {
-  color: var(--gray-300);
+.label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 12px rgba(255, 233, 0, 0.7);
 }
 
-/* Buttons */
+.muted {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Glass surface ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-glow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius);
+}
+
+/* ---------- Buttons: always pill-shaped. The fill grows from the center on hover. ---------- */
 .btn {
+  --btn-fill: var(--white);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.65rem 1.25rem;
+  min-height: 52px;
+  padding: 0 1.75rem;
   border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.95rem;
+  font: 700 0.95rem/1 var(--font);
   text-decoration: none;
-  border: 2px solid transparent;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
 }
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--btn-fill);
+  transform: scale(0, 1);
+  transition: transform 0.45s var(--ease);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scale(1, 1);
+}
+
 .btn--primary {
   background: var(--yellow);
   color: var(--black);
+  box-shadow: 0 0 0 1px rgba(255, 233, 0, 0.4), 0 8px 32px rgba(255, 233, 0, 0.18);
 }
-.btn--primary:hover {
-  background: var(--yellow-strong);
-}
-.btn--outline {
-  border-color: currentColor;
-  color: inherit;
-}
-.btn--outline:hover {
-  background: var(--white);
-  color: var(--black);
-  border-color: var(--white);
-}
-.section:not(.section--dark) .btn--outline:hover {
-  background: var(--black);
+
+.btn--glass {
+  --btn-fill: rgba(255, 255, 255, 0.92);
+  background: var(--glass-strong);
   color: var(--white);
-  border-color: var(--black);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-glow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.btn--glass:hover,
+.btn--glass:focus-visible {
+  color: var(--black);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
+.btn--sm {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
 }
 
-/* Cards */
-.grid {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  margin-top: 2rem;
+/* ---------- Motion language ----------
+ * Signature: section titles go from blurred to sharp when they enter the screen.
+ * Without JavaScript or with "reduce motion", everything is shown in its final state.
+ */
+.js-motion [data-reveal] {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease),
+    filter 0.9s var(--ease),
+    transform 0.9s var(--ease);
+  transition-delay: var(--delay, 0s);
 }
-.card {
-  background: var(--white);
-  border: 1px solid var(--gray-300);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.js-motion [data-reveal='left'] {
+  transform: translateX(-80px);
 }
-.card::before {
-  content: '';
-  width: 32px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--yellow);
-  margin-bottom: 0.5rem;
+.js-motion [data-reveal='right'] {
+  transform: translateX(80px);
 }
-.card img {
-  border-radius: calc(var(--radius) - 4px);
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  margin-bottom: 0.5rem;
-}
-.card h3 {
-  font-size: 1.2rem;
-  margin: 0;
-}
-.card p {
-  margin: 0;
-  color: var(--gray-700);
+.js-motion [data-reveal].is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
 }
 
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.section-head h2 {
-  margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-}
-.link-arrow {
-  font-weight: 700;
-  text-decoration: none;
-  border-bottom: 2px solid var(--yellow);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

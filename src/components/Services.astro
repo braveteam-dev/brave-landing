@@ -1,0 +1,142 @@
+---
+import { t, anchors, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  data: {
+    title: { es: string; en: string };
+    cards: readonly { title: { es: string; en: string }; text: { es: string; en: string }; cta: { es: string; en: string } }[];
+  };
+  href: string;
+}
+const { lang, data, href } = Astro.props;
+---
+
+<section class="section services" id={anchors.servicios[lang]} aria-labelledby="services-title">
+  <div class="container">
+    <p class="label">{t(lang, 'label.servicios')}</p>
+    <h2 id="services-title" class="section-title" data-reveal>{data.title[lang]}</h2>
+    <div class="services__grid">
+      {
+        data.cards.map((c, i) => (
+          <article class="scard glass" data-reveal={i % 2 ? 'right' : 'left'} style={`--delay:${i * 0.12}s`}>
+            <div class="scard__body">
+              <span class="scard__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="scard__title">{c.title[lang]}</h3>
+              <p class="scard__text">{c.text[lang]}</p>
+            </div>
+            <a class="btn btn--primary btn--sm scard__cta" href={href}>
+              {c.cta[lang]} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .services__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 760px) {
+    .services__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .scard {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius);
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  /* Yellow halo that expands from the corner on hover or keyboard focus. */
+  .scard::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 140%;
+    aspect-ratio: 1;
+    left: -20%;
+    top: 45%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 233, 0, 0.22), rgba(255, 233, 0, 0) 60%);
+    transform: scale(0.35);
+    opacity: 0.5;
+    transition:
+      transform 0.7s var(--ease),
+      opacity 0.7s var(--ease);
+  }
+  .scard__num {
+    display: block;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .scard__title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .scard__text {
+    margin: 0;
+    color: var(--soft);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 42ch;
+  }
+  .scard__body,
+  .scard__cta {
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.5s var(--ease);
+  }
+  .scard__cta {
+    align-self: flex-start;
+  }
+
+  /* On devices with a mouse, the CTA appears on hover and the text moves up to make room. */
+  @media (hover: hover) and (pointer: fine) {
+    .scard__body {
+      transform: translateY(2.25rem);
+    }
+    .scard__cta {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    .scard:hover .scard__body,
+    .scard:focus-within .scard__body {
+      transform: none;
+    }
+    .scard:hover .scard__cta,
+    .scard:focus-within .scard__cta {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .scard:hover::before,
+  .scard:focus-within::before {
+    transform: scale(1);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scard__body,
+    .scard__cta {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
