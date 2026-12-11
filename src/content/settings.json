@@ -1,23 +1,20 @@
 {
-  "siteName": "Brave",
-  "tagline": {
-    "es": "Sitio en construcción. Lo bueno lleva su tiempo.",
-    "en": "Site under construction. Good things take time."
+  "siteName": "BRAVE",
+  "ctaLabel": {
+    "es": "Agendá una charla",
+    "en": "Book a chat"
   },
-  "ctaDemo": {
-    "label": {
-      "es": "Solicitá tu demo",
-      "en": "Request a demo"
-    },
-    "url": "mailto:contacto@brave.ar?subject=Demo"
+  "whatsapp": "",
+  "whatsappMessage": {
+    "es": "¡Hola BRAVE! Quiero contarles sobre mi proyecto.",
+    "en": "Hi BRAVE! I'd like to tell you about my project."
   },
-  "ctaMeeting": {
-    "label": {
-      "es": "Agendá una reunión",
-      "en": "Book a meeting"
-    },
-    "url": "mailto:contacto@brave.ar?subject=Reunión"
-  },
+  "email": "contacto@brave.ar",
+  "instagram": "",
   "linkedin": "",
-  "instagram": ""
+  "legal": {
+    "es": "[Razón social · datos legales]",
+    "en": "[Company name · legal details]"
+  },
+  "clarityId": ""
 }

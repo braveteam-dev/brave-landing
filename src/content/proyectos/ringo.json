@@ -1,0 +1,91 @@
+{
+  "name": "Ringo",
+  "status": "publicado",
+  "order": 2,
+  "summary": {
+    "es": "[Una línea que resume el proyecto]",
+    "en": "[One line that sums up the project]"
+  },
+  "cover": {
+    "src": null,
+    "alt": {
+      "es": "Pantallas de Ringo",
+      "en": "Ringo screens"
+    }
+  },
+  "details": {
+    "client": "[...]",
+    "year": "[...]",
+    "industry": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "startingPoint": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "services": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "team": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "link": null
+  },
+  "problemTitle": {
+    "es": "[El problema real detrás del pedido]",
+    "en": "[The real problem behind the request]"
+  },
+  "problemText": {
+    "es": "[Desde dónde se partió y qué necesitaba el cliente. Tono cercano, sin tecnicismos.]",
+    "en": "[Where we started and what the client needed. Warm tone, no jargon.]"
+  },
+  "problemImage": {
+    "src": null,
+    "alt": {
+      "es": "Imagen del proyecto Ringo",
+      "en": "Ringo project image"
+    }
+  },
+  "decisionsTitle": {
+    "es": "[Las decisiones que tomamos]",
+    "en": "[The decisions we made]"
+  },
+  "decisionsText": {
+    "es": "[Qué decidimos y por qué.]",
+    "en": "[What we decided and why.]"
+  },
+  "decisionsImages": [
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Ringo 1",
+        "en": "Ringo detail 1"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Ringo 2",
+        "en": "Ringo detail 2"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Ringo 3",
+        "en": "Ringo detail 3"
+      }
+    }
+  ],
+  "resultsTitle": {
+    "es": "[Los resultados]",
+    "en": "[The results]"
+  },
+  "resultsText": {
+    "es": "[Resultados medibles, incluida la accesibilidad.]",
+    "en": "[Measurable results, accessibility included.]"
+  }
+}

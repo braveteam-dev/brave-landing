@@ -1,0 +1,72 @@
+---
+// Shows the project image, or a branded placeholder while the image is not loaded in the admin.
+import Isotipo from './Isotipo.astro';
+
+interface Props {
+  src?: string | null;
+  alt: string;
+  name: string;
+  class?: string;
+  /** Number shown on the placeholder (e.g. "01"). */
+  index?: string;
+  loading?: 'lazy' | 'eager';
+  /** Hide the name on the placeholder when the card already shows it. */
+  showName?: boolean;
+}
+const { src, alt, name, class: className, index, loading = 'lazy', showName = true } = Astro.props;
+---
+
+{
+  src ? (
+    <img class:list={['art', className]} src={src} alt={alt} loading={loading} decoding="async" />
+  ) : (
+    <div class:list={['art art--placeholder', className]} role="img" aria-label={alt}>
+      <Isotipo class="art__iso" />
+      {index && <span class="art__index">{index}</span>}
+      {showName && <span class="art__name">{name}</span>}
+    </div>
+  )
+}
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .art--placeholder {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 80% 10%, rgba(255, 255, 255, 0.1), transparent 55%),
+      linear-gradient(160deg, #1b1b1b, #0a0a0a);
+  }
+  .art--placeholder :global(.art__iso) {
+    position: absolute;
+    right: -12%;
+    bottom: -18%;
+    height: 95%;
+    width: auto;
+    color: rgba(255, 255, 255, 0.06);
+  }
+  .art__index {
+    position: absolute;
+    top: 1.1rem;
+    left: 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .art__name {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: rgba(255, 255, 255, 0.85);
+  }
+</style>

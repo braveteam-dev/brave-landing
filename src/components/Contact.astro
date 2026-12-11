@@ -1,0 +1,102 @@
+---
+import Isotipo from './Isotipo.astro';
+import { t, anchors, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  data: { title: { es: string; en: string }; text: { es: string; en: string } };
+  href: string;
+  ctaLabel: string;
+  email?: string | null;
+  instagram?: string | null;
+}
+const { lang, data, href, ctaLabel, email, instagram } = Astro.props;
+---
+
+<section class="section contact" id={anchors.contacto[lang]} aria-labelledby="contact-title">
+  <div class="contact__iso" aria-hidden="true"><Isotipo /></div>
+  <div class="container contact__inner">
+    <p class="label">{t(lang, 'label.contacto')}</p>
+    <h2 id="contact-title" class="contact__title" data-reveal>{data.title[lang]}</h2>
+    {data.text[lang] && <p class="contact__text" data-reveal style="--delay:0.1s">{data.text[lang]}</p>}
+    <div data-reveal style="--delay:0.18s">
+      <a class="btn btn--primary contact__cta" href={href}>{ctaLabel}</a>
+    </div>
+    <p class="contact__links" data-reveal style="--delay:0.24s">
+      {email && <a href={`mailto:${email}`}>{email}</a>}
+      {email && instagram && <span aria-hidden="true"> · </span>}
+      {
+        instagram && (
+          <a href={instagram} target="_blank" rel="noopener">
+            Instagram
+          </a>
+        )
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding-block: clamp(6rem, 14vw, 10rem);
+  }
+  .contact__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .contact__inner .label {
+    justify-content: center;
+  }
+  /* The isotipo turns slowly behind the title. */
+  .contact__iso {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(520px, 90vw);
+    translate: -50% -50%;
+    color: rgba(255, 255, 255, 0.045);
+    pointer-events: none;
+  }
+  .contact__iso :global(svg) {
+    width: 100%;
+    height: auto;
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .contact__title {
+    margin: 0.5rem 0 1rem;
+    font-size: clamp(2.4rem, 6.5vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    max-width: 16ch;
+  }
+  .contact__text {
+    margin: 0 0 2rem;
+    color: var(--soft);
+    font-weight: 300;
+    font-size: 1.1rem;
+    max-width: 44ch;
+  }
+  .contact__links {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+  }
+  .contact__links a {
+    color: var(--soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact__iso :global(svg) {
+      animation: none;
+    }
+  }
+</style>

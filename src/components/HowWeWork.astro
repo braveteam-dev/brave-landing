@@ -1,0 +1,145 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  data: {
+    title: { es: string; en: string };
+    text: { es: string; en: string };
+    steps: readonly { title: { es: string; en: string }; text: { es: string; en: string } }[];
+  };
+}
+const { lang, data } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="how" aria-labelledby="how-title" data-how style={`--count:${data.steps.length}`}>
+  <div class="how__sticky">
+    <div class="container how__grid">
+      <div class="how__intro">
+        <p class="label">{t(lang, 'label.como')}</p>
+        <h2 id="how-title" class="section-title" data-reveal>{data.title[lang]}</h2>
+        {data.text[lang] && <p class="muted how__text" data-reveal style="--delay:0.1s">{data.text[lang]}</p>}
+      </div>
+      <ol class="how__steps">
+        {
+          data.steps.map((s, i) => (
+            <li class="step" data-step>
+              <span class="step__num">{pad(i + 1)}</span>
+              <div>
+                <h3 class="step__title">{s.title[lang]}</h3>
+                <p class="step__text">{s.text[lang]}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how {
+    padding: clamp(4rem, 10vw, 7rem) 0;
+  }
+  .how__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .how__text {
+    max-width: 40ch;
+  }
+  .how__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+  }
+  .step {
+    --f: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    padding-left: 1.25rem;
+    border-left: 3px solid rgba(255, 233, 0, calc(var(--f)));
+    opacity: calc(0.4 + var(--f) * 0.6);
+    filter: blur(calc((1 - var(--f)) * 2.5px));
+    transform-origin: left center;
+    transform: scale(calc(0.9 + var(--f) * 0.1));
+  }
+  .step__num {
+    font-weight: 800;
+    font-size: calc(1.6rem + var(--f) * 1.6rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    min-width: 2ch;
+  }
+  .step__title {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .step__text {
+    margin: 0;
+    color: var(--soft);
+    font-weight: 300;
+    line-height: 1.55;
+    max-width: 46ch;
+  }
+
+  @media (max-width: 860px) {
+    .how__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Desktop: the section stays fixed and the focus moves from step to step with the scroll. */
+  @media (min-width: 861px) {
+    :global(.js-motion) .how {
+      height: calc(var(--count) * 70svh + 100svh);
+      padding: 0;
+    }
+    :global(.js-motion) .how__sticky {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100svh - var(--header-h));
+      display: flex;
+      align-items: center;
+    }
+  }
+  :global(.js-motion) .step {
+    --f: 0;
+  }
+</style>
+
+<script>
+  import { onFrame, stickyProgress, motionEnabled, clamp } from '../scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-how]');
+  if (section && motionEnabled()) {
+    const steps = [...section.querySelectorAll<HTMLElement>('[data-step]')];
+    const n = steps.length;
+    onFrame(() => {
+      if (innerWidth > 860) {
+        // Progress 0..1 maps to positions 0..n-1: each step is in focus around its own stop.
+        const pos = clamp(stickyProgress(section)) * (n - 1);
+        steps.forEach((s, i) => s.style.setProperty('--f', String(clamp(1 - Math.abs(pos - i)))));
+      } else {
+        // Mobile: the step closest to the middle of the screen is in focus.
+        const mid = innerHeight / 2;
+        steps.forEach((s) => {
+          const r = s.getBoundingClientRect();
+          const d = Math.abs(r.top + r.height / 2 - mid) / (innerHeight * 0.35);
+          s.style.setProperty('--f', String(clamp(1 - d)));
+        });
+      }
+    });
+  }
+</script>

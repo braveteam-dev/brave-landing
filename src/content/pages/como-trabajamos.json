@@ -1,0 +1,42 @@
+{
+  "title": {
+    "es": "Cada decisión de diseño parte de escuchar.",
+    "en": "Every design decision starts by listening."
+  },
+  "text": {
+    "es": "La forma en que tu gente trabaja, se organiza y se habla nos ayuda a decidir qué construir y cómo hacerlo.",
+    "en": "The way your people work, organize and talk to each other helps us decide what to build and how."
+  },
+  "steps": [
+    {
+      "title": {
+        "es": "Escuchamos",
+        "en": "We listen"
+      },
+      "text": {
+        "es": "Conversamos con vos y con quienes van a usar el producto para entender qué quieren resolver, cómo lo hacen hoy y dónde se les complica.",
+        "en": "We talk with you and with the people who will use the product to understand what they want to solve, how they do it today and where it gets hard."
+      }
+    },
+    {
+      "title": {
+        "es": "Diseñamos a medida",
+        "en": "We design to fit"
+      },
+      "text": {
+        "es": "Definimos qué resolver primero y diseñamos las funciones y los recorridos según cómo tu gente ya hace las cosas.",
+        "en": "We decide what to solve first and design the features and flows around the way your people already do things."
+      }
+    },
+    {
+      "title": {
+        "es": "Hacemos que dé ganas de usarlo",
+        "en": "We make it a joy to use"
+      },
+      "text": {
+        "es": "Probamos el producto con quienes lo van a usar y afinamos los detalles para que la experiencia sea clara, accesible y se sienta natural desde el primer uso.",
+        "en": "We test the product with the people who will use it and fine-tune the details so the experience is clear, accessible and feels natural from day one."
+      }
+    }
+  ]
+}

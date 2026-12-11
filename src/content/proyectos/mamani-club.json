@@ -1,0 +1,91 @@
+{
+  "name": "Mamani Club",
+  "status": "publicado",
+  "order": 1,
+  "summary": {
+    "es": "Una app para organizar eventos y juntadas con gastos compartidos, cada cosa en su lugar.",
+    "en": "An app to organize events and get-togethers with shared expenses, each in its own place."
+  },
+  "cover": {
+    "src": null,
+    "alt": {
+      "es": "Pantallas de Mamani Club",
+      "en": "Mamani Club screens"
+    }
+  },
+  "details": {
+    "client": "[...]",
+    "year": "[...]",
+    "industry": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "startingPoint": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "services": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "team": {
+      "es": "[Completar desde el admin]",
+      "en": "[Fill in from the admin]"
+    },
+    "link": null
+  },
+  "problemTitle": {
+    "es": "[El problema real detrás del pedido]",
+    "en": "[The real problem behind the request]"
+  },
+  "problemText": {
+    "es": "[Desde dónde se partió y qué necesitaba el cliente. Tono cercano, sin tecnicismos.]",
+    "en": "[Where we started and what the client needed. Warm tone, no jargon.]"
+  },
+  "problemImage": {
+    "src": null,
+    "alt": {
+      "es": "Imagen del proyecto Mamani Club",
+      "en": "Mamani Club project image"
+    }
+  },
+  "decisionsTitle": {
+    "es": "[Las decisiones que tomamos]",
+    "en": "[The decisions we made]"
+  },
+  "decisionsText": {
+    "es": "[Qué decidimos y por qué.]",
+    "en": "[What we decided and why.]"
+  },
+  "decisionsImages": [
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Mamani Club 1",
+        "en": "Mamani Club detail 1"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Mamani Club 2",
+        "en": "Mamani Club detail 2"
+      }
+    },
+    {
+      "src": null,
+      "alt": {
+        "es": "Detalle de Mamani Club 3",
+        "en": "Mamani Club detail 3"
+      }
+    }
+  ],
+  "resultsTitle": {
+    "es": "[Los resultados]",
+    "en": "[The results]"
+  },
+  "resultsText": {
+    "es": "[Resultados medibles, incluida la accesibilidad.]",
+    "en": "[Measurable results, accessibility included.]"
+  }
+}

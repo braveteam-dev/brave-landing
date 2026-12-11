@@ -1,0 +1,120 @@
+---
+import Isotipo from './Isotipo.astro';
+import { t, anchors, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  team: {
+    title: { es: string; en: string };
+    name: string;
+    role: { es: string; en: string };
+    bio: { es: string; en: string };
+    photo: { src: string | null; alt: { es: string; en: string } };
+    talkLabel: { es: string; en: string };
+  };
+  href: string;
+  linkedin?: string | null;
+}
+const { lang, team, href, linkedin } = Astro.props;
+---
+
+<section class="section about" id={anchors.nosotros[lang]} aria-labelledby="about-title">
+  <div class="container about__grid">
+    <div class="about__photo glass" data-reveal data-photo>
+      {
+        team.photo.src ? (
+          <img src={team.photo.src} alt={team.photo.alt[lang]} loading="lazy" decoding="async" />
+        ) : (
+          <div class="about__placeholder" role="img" aria-label={team.photo.alt[lang]}>
+            <Isotipo />
+          </div>
+        )
+      }
+    </div>
+    <div class="about__copy">
+      <p class="label">{t(lang, 'label.nosotros')}</p>
+      <h2 id="about-title" class="section-title" data-reveal>{team.title[lang]}</h2>
+      <p class="about__name" data-reveal style="--delay:0.08s">{team.name}</p>
+      <p class="about__role" data-reveal style="--delay:0.12s">{team.role[lang]}</p>
+      <p class="about__bio" data-reveal style="--delay:0.16s">{team.bio[lang]}</p>
+      <div class="about__actions" data-reveal style="--delay:0.2s">
+        <a class="btn btn--primary" href={href}>{team.talkLabel[lang]}</a>
+        {
+          linkedin && (
+            <a class="btn btn--glass" href={linkedin} target="_blank" rel="noopener">
+              LinkedIn
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .about__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .about__photo {
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    padding: 10px;
+  }
+  .about__photo img,
+  .about__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: calc(var(--radius) - 10px);
+  }
+  .about__placeholder {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, #1d1d1d, #0b0b0b);
+    color: rgba(255, 255, 255, 0.12);
+  }
+  .about__placeholder :global(svg) {
+    width: 40%;
+    height: auto;
+  }
+  /* The photo goes from gray to color as it comes into view. */
+  :global(.js-motion) .about__photo img {
+    filter: grayscale(1);
+    transition: filter 1.4s var(--ease) 0.3s;
+  }
+  :global(.js-motion) .about__photo.is-visible img {
+    filter: none;
+  }
+  .about__name {
+    margin: 1.5rem 0 0.15rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .about__role {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .about__bio {
+    margin: 0 0 2rem;
+    color: var(--soft);
+    font-weight: 300;
+    font-size: 1.1rem;
+    line-height: 1.65;
+    max-width: 46ch;
+  }
+  .about__actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+</style>

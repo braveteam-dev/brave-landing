@@ -1,0 +1,36 @@
+{
+  "title": {
+    "es": "Te acompañamos en la etapa en la que estés.",
+    "en": "We're with you at whatever stage you're in."
+  },
+  "cards": [
+    {
+      "title": {
+        "es": "Dale forma a tu idea.",
+        "en": "Shape your idea."
+      },
+      "text": {
+        "es": "Si tenés una idea o detectaste una necesidad, te ayudamos a definir qué resolver primero y a convertirlo en un producto digital.",
+        "en": "If you have an idea or spotted a need, we help you decide what to solve first and turn it into a digital product."
+      },
+      "cta": {
+        "es": "Contanos tu idea",
+        "en": "Tell us your idea"
+      }
+    },
+    {
+      "title": {
+        "es": "Hacé crecer el producto que ya tenés.",
+        "en": "Grow the product you already have."
+      },
+      "text": {
+        "es": "Partimos de lo que ya construiste y de cómo se usa para decidir qué mejorar, qué sumar y cómo hacerlo más fácil de usar.",
+        "en": "We start from what you've already built and how it's used to decide what to improve, what to add and how to make it easier to use."
+      },
+      "cta": {
+        "es": "Contanos tu desafío",
+        "en": "Tell us your challenge"
+      }
+    }
+  ]
+}

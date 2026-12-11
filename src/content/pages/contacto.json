@@ -1,13 +1,10 @@
 {
   "title": {
-    "es": "Contacto",
-    "en": "Contact"
+    "es": "Pensemos tu proyecto juntos.",
+    "en": "Let's think through your project together."
   },
-  "intro": {
-    "es": "La obra no nos impide atenderte. Escribinos o agendá una reunión y te respondemos con el casco puesto.",
-    "en": "Construction doesn't stop us from talking to you. Write to us or book a meeting and we'll answer with our hard hats on."
-  },
-  "email": "contacto@brave.ar",
-  "phone": "",
-  "address": "Buenos Aires, Argentina"
+  "text": {
+    "es": "Contanos tu idea o el desafío de tu producto. Te respondemos en menos de 24 horas.",
+    "en": "Tell us about your idea or your product's challenge. We reply in less than 24 hours."
+  }
 }
