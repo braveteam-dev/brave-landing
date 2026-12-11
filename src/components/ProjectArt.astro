@@ -39,9 +39,11 @@ const { src, alt, name, class: className, index, loading = 'lazy', showName = tr
   .art--placeholder {
     position: relative;
     overflow: hidden;
+    /* Takes the tint of the card it sits in (see Projects), white by default. */
     background:
-      radial-gradient(120% 90% at 80% 10%, rgba(255, 255, 255, 0.1), transparent 55%),
-      linear-gradient(160deg, #1b1b1b, #0a0a0a);
+      radial-gradient(90% 80% at 78% 18%, rgba(var(--tint, 255, 255, 255), 0.45), transparent 60%),
+      radial-gradient(60% 60% at 10% 100%, rgba(255, 255, 255, 0.1), transparent 70%),
+      linear-gradient(160deg, rgba(30, 30, 30, 0.85), rgba(6, 6, 6, 0.9));
   }
   .art--placeholder :global(.art__iso) {
     position: absolute;
@@ -49,7 +51,7 @@ const { src, alt, name, class: className, index, loading = 'lazy', showName = tr
     bottom: -18%;
     height: 95%;
     width: auto;
-    color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.1);
   }
   .art__index {
     position: absolute;

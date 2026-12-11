@@ -15,7 +15,10 @@ const { lang, data, href, ctaLabel, email, instagram } = Astro.props;
 
 <section class="section contact" id={anchors.contacto[lang]} aria-labelledby="contact-title">
   <div class="contact__iso" aria-hidden="true"><Isotipo /></div>
-  <div class="container contact__inner">
+  <div class="container contact__wrap">
+  <span class="orb orb--yellow orb--float contact__orb" aria-hidden="true"></span>
+  <span class="orb orb--silver orb--float contact__orb2" aria-hidden="true"></span>
+  <div class="contact__inner glass">
     <p class="label">{t(lang, 'label.contacto')}</p>
     <h2 id="contact-title" class="contact__title" data-reveal>{data.title[lang]}</h2>
     {data.text[lang] && <p class="contact__text" data-reveal style="--delay:0.1s">{data.text[lang]}</p>}
@@ -34,6 +37,7 @@ const { lang, data, href, ctaLabel, email, instagram } = Astro.props;
       }
     </p>
   </div>
+  </div>
 </section>
 
 <style>
@@ -41,10 +45,34 @@ const { lang, data, href, ctaLabel, email, instagram } = Astro.props;
     position: relative;
     overflow: hidden;
     text-align: center;
-    padding-block: clamp(6rem, 14vw, 10rem);
+    padding-block: clamp(5rem, 11vw, 8rem);
+  }
+  .contact__wrap {
+    position: relative;
+    isolation: isolate;
+  }
+  .contact__orb {
+    width: clamp(220px, 30vw, 400px);
+    right: 4%;
+    top: -14%;
+  }
+  @media (max-width: 760px) {
+    .contact__orb {
+      width: 190px;
+      right: -50px;
+      top: -40px;
+    }
+  }
+  .contact__orb2 {
+    width: clamp(100px, 12vw, 160px);
+    left: 6%;
+    bottom: -10%;
+    animation-delay: -5s;
   }
   .contact__inner {
     position: relative;
+    padding: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: clamp(28px, 4vw, 44px);
     display: flex;
     flex-direction: column;
     align-items: center;
