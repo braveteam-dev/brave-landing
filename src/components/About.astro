@@ -20,6 +20,9 @@ const { lang, team, href, linkedin } = Astro.props;
 
 <section class="section about" id={anchors.nosotros[lang]} aria-labelledby="about-title">
   <div class="container about__grid">
+    <div class="about__media">
+    <span class="orb orb--silver orb--float about__orb" aria-hidden="true"></span>
+    <span class="orb orb--yellow orb--float about__orb2" aria-hidden="true"></span>
     <div class="about__photo glass" data-reveal data-photo>
       {
         team.photo.src ? (
@@ -30,6 +33,7 @@ const { lang, team, href, linkedin } = Astro.props;
           </div>
         )
       }
+    </div>
     </div>
     <div class="about__copy">
       <p class="label">{t(lang, 'label.nosotros')}</p>
@@ -63,6 +67,21 @@ const { lang, team, href, linkedin } = Astro.props;
       grid-template-columns: 1fr;
     }
   }
+  .about__media {
+    position: relative;
+    isolation: isolate;
+  }
+  .about__orb {
+    width: 62%;
+    left: -14%;
+    top: -10%;
+  }
+  .about__orb2 {
+    width: 22%;
+    right: -6%;
+    bottom: 8%;
+    animation-delay: -3s;
+  }
   .about__photo {
     border-radius: var(--radius);
     overflow: hidden;
@@ -79,8 +98,8 @@ const { lang, team, href, linkedin } = Astro.props;
   .about__placeholder {
     display: grid;
     place-items: center;
-    background: linear-gradient(160deg, #1d1d1d, #0b0b0b);
-    color: rgba(255, 255, 255, 0.12);
+    background: linear-gradient(160deg, rgba(40, 40, 40, 0.5), rgba(8, 8, 8, 0.6));
+    color: rgba(255, 255, 255, 0.16);
   }
   .about__placeholder :global(svg) {
     width: 40%;

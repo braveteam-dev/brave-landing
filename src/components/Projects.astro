@@ -11,6 +11,8 @@ interface Props {
 const { lang, title, projects } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 const total = pad(projects.length);
+// Each card is a tinted glass sheet, cycling through the brand palette: yellow, pearl, graphite, silver.
+const tints = ['255, 233, 0', '255, 255, 255', '96, 96, 96', '200, 200, 200'];
 ---
 
 <section
@@ -29,7 +31,7 @@ const total = pad(projects.length);
     <ol class="projects__list" data-helix>
       {
         projects.map((p, i) => (
-          <li class="pcard" data-card={i}>
+          <li class="pcard" data-card={i} style={`--tint:${tints[i % tints.length]}`}>
             <a class="pcard__link glass" href={projectPath(lang, p.slug)}>
               <div class="pcard__media">
                 <ProjectArt
@@ -85,20 +87,32 @@ const total = pad(projects.length);
     flex-direction: column;
     height: 100%;
     border-radius: var(--radius);
-    overflow: hidden;
     color: inherit;
     text-decoration: none;
-    transition:
-      border-color 0.3s,
-      box-shadow 0.3s;
+    background:
+      var(--grain),
+      linear-gradient(160deg, rgba(var(--tint), 0.34), rgba(var(--tint), 0.08) 45%, rgba(255, 255, 255, 0.04) 70%, rgba(var(--tint), 0.16));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -30px 60px -40px rgba(var(--tint), 0.5),
+      0 30px 70px -30px rgba(0, 0, 0, 0.9),
+      0 20px 60px -30px rgba(var(--tint), 0.45);
+    transition: box-shadow 0.4s var(--ease);
   }
   .pcard__link:hover,
   .pcard__link:focus-visible {
-    border-color: rgba(255, 233, 0, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -30px 60px -40px rgba(var(--tint), 0.7),
+      0 30px 70px -30px rgba(0, 0, 0, 0.9),
+      0 20px 70px -20px rgba(var(--tint), 0.7);
   }
   .pcard__media {
     aspect-ratio: 16 / 10;
     border-radius: calc(var(--radius) - 10px);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 10px 30px -12px rgba(0, 0, 0, 0.6);
     margin: 10px 10px 0;
     overflow: hidden;
   }
@@ -198,7 +212,8 @@ const total = pad(projects.length);
   }
   .dot.is-active {
     height: 28px;
-    background: var(--white);
+    background: linear-gradient(180deg, #fff, #cfcfcf);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
   }
 
   @media (max-width: 760px) {

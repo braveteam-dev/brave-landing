@@ -17,6 +17,8 @@ const { lang, data, href } = Astro.props;
     <p class="label">{t(lang, 'label.servicios')}</p>
     <h2 id="services-title" class="section-title" data-reveal>{data.title[lang]}</h2>
     <div class="services__grid">
+      <span class="orb orb--yellow orb--float services__orb" aria-hidden="true"></span>
+      <span class="orb orb--silver orb--float services__orb2" aria-hidden="true"></span>
       {
         data.cards.map((c, i) => (
           <article class="scard glass" data-reveal={i % 2 ? 'right' : 'left'} style={`--delay:${i * 0.12}s`}>
@@ -37,6 +39,8 @@ const { lang, data, href } = Astro.props;
 
 <style>
   .services__grid {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
@@ -46,6 +50,26 @@ const { lang, data, href } = Astro.props;
     .services__grid {
       grid-template-columns: 1fr;
     }
+  }
+  /* Spheres behind the cards: the frosted glass blurs them. */
+  .services__orb {
+    width: clamp(200px, 26vw, 340px);
+    left: 38%;
+    top: -6%;
+  }
+  @media (max-width: 760px) {
+    .services__orb {
+      width: 200px;
+      left: auto;
+      right: -60px;
+      top: 32%;
+    }
+  }
+  .services__orb2 {
+    width: clamp(110px, 12vw, 170px);
+    right: -3%;
+    bottom: -12%;
+    animation-delay: -4s;
   }
   .scard {
     position: relative;
