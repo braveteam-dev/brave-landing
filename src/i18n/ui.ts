@@ -6,11 +6,15 @@ export const langs = Object.keys(languages) as Lang[];
 export type Section = 'proyectos' | 'servicios' | 'nosotros' | 'contacto';
 export const sections: Section[] = ['proyectos', 'servicios', 'nosotros', 'contacto'];
 
-export const anchors: Record<Section, Record<Lang, string>> = {
+// The menu links to four of them; "como" and "equipo" are reached from inside the page.
+export type Anchor = Section | 'como' | 'equipo';
+export const anchors: Record<Anchor, Record<Lang, string>> = {
   proyectos: { es: 'proyectos', en: 'projects' },
   servicios: { es: 'servicios', en: 'services' },
   nosotros: { es: 'nosotros', en: 'about' },
   contacto: { es: 'contacto', en: 'contact' },
+  como: { es: 'como-trabajamos', en: 'how-we-work' },
+  equipo: { es: 'equipo', en: 'team' },
 };
 
 // Case pages live under /es/proyectos/<slug>/ and /en/projects/<slug>/.
@@ -22,7 +26,7 @@ export const ui = {
     'nav.servicios': 'Servicios',
     'nav.nosotros': 'Nosotros',
     'nav.contacto': 'Contacto',
-    'nav.nosotros.long': 'Quién está detrás',
+    'nav.nosotros.long': 'Nosotros',
     'label.inicio': '1 · Inicio',
     'label.proyectos': '2 · Proyectos',
     'label.como': '3 · Cómo trabajamos',
@@ -36,6 +40,36 @@ export const ui = {
     'hero.word.5': 'Ideas',
     'hero.word.6': 'Personas',
     'hero.scroll': 'Scroll',
+    'somos.projects.label': 'Proyectos',
+    'somos.projects.count': 'proyectos',
+    'somos.projects.accent': 'para explorar.',
+    'somos.projects.cta': 'Ver proyectos',
+    'somos.custom.title': 'A medida.',
+    'somos.custom.text': 'Cada persona ve lo que necesita.',
+    'somos.custom.owner': 'Dueño',
+    'somos.custom.team': 'Equipo',
+    'somos.custom.client': 'Cliente',
+    'somos.custom.ownerLabel': 'Ventas de hoy',
+    'somos.custom.teamLabel': 'Tus turnos de hoy',
+    'somos.custom.clientLabel': 'Tu reserva',
+    'somos.custom.clientValue': 'Cancha 2 · 21:00',
+    'somos.custom.clientStatus': 'Confirmada',
+    'somos.custom.views': 'Vistas de ejemplo',
+    'somos.onboarding.title': 'Abrilo y arrancá.',
+    'somos.onboarding.text': 'Se entiende desde el primer uso, sin manual.',
+    'somos.onboarding.hello': 'Hola, Sol',
+    'somos.onboarding.start': 'Empezar',
+    'somos.onboarding.ready': '✓ Listo',
+    'somos.pitch.title': 'Del pitch al ',
+    'somos.pitch.accent': 'primer clic.',
+    'somos.pitch.link': 'Así trabajamos',
+    'somos.pitch.idea': 'Idea',
+    'somos.pitch.sketch': 'Boceto',
+    'somos.pitch.prototype': 'Prototipo',
+    'somos.pitch.live': 'En vivo',
+    'chat.you': 'Vos',
+    'chat.typing': 'Escribiendo…',
+    'project.photo': '[foto: producto en uso]',
     'project.see': 'Ver el caso',
     'project.indicator': 'Proyecto',
     'case.back': 'Volver a proyectos',
@@ -62,7 +96,7 @@ export const ui = {
     'nav.servicios': 'Services',
     'nav.nosotros': 'About',
     'nav.contacto': 'Contact',
-    'nav.nosotros.long': "Who's behind it",
+    'nav.nosotros.long': 'About',
     'label.inicio': '1 · Home',
     'label.proyectos': '2 · Projects',
     'label.como': '3 · How we work',
@@ -76,6 +110,36 @@ export const ui = {
     'hero.word.5': 'Ideas',
     'hero.word.6': 'People',
     'hero.scroll': 'Scroll',
+    'somos.projects.label': 'Projects',
+    'somos.projects.count': 'projects',
+    'somos.projects.accent': 'to explore.',
+    'somos.projects.cta': 'See projects',
+    'somos.custom.title': 'Tailor-made.',
+    'somos.custom.text': 'Everyone sees what they need.',
+    'somos.custom.owner': 'Owner',
+    'somos.custom.team': 'Team',
+    'somos.custom.client': 'Client',
+    'somos.custom.ownerLabel': "Today's sales",
+    'somos.custom.teamLabel': "Today's bookings",
+    'somos.custom.clientLabel': 'Your booking',
+    'somos.custom.clientValue': 'Court 2 · 9 pm',
+    'somos.custom.clientStatus': 'Confirmed',
+    'somos.custom.views': 'Sample views',
+    'somos.onboarding.title': 'Open it and go.',
+    'somos.onboarding.text': 'It makes sense from the first use, no manual.',
+    'somos.onboarding.hello': 'Hi, Sol',
+    'somos.onboarding.start': 'Start',
+    'somos.onboarding.ready': '✓ Done',
+    'somos.pitch.title': 'From pitch to ',
+    'somos.pitch.accent': 'first click.',
+    'somos.pitch.link': 'How we work',
+    'somos.pitch.idea': 'Idea',
+    'somos.pitch.sketch': 'Sketch',
+    'somos.pitch.prototype': 'Prototype',
+    'somos.pitch.live': 'Live',
+    'chat.you': 'You',
+    'chat.typing': 'Typing…',
+    'project.photo': '[photo: product in use]',
     'project.see': 'See the case',
     'project.indicator': 'Project',
     'case.back': 'Back to projects',
@@ -103,6 +167,6 @@ export type UiKey = keyof (typeof ui)['es'];
 export const t = (lang: Lang, key: UiKey) => ui[lang][key];
 
 export const homePath = (lang: Lang) => `/${lang}/`;
-export const sectionHref = (lang: Lang, section: Section, onHome = true) =>
+export const sectionHref = (lang: Lang, section: Anchor, onHome = true) =>
   `${onHome ? '' : homePath(lang)}#${anchors[section][lang]}`;
 export const projectPath = (lang: Lang, slug: string) => `/${lang}/${projectsSlug[lang]}/${slug}/`;

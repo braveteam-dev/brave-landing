@@ -1,18 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import Isotipo from '../components/Isotipo.astro';
+import Button from '../components/ui/Button.astro';
 ---
 
 <Base lang="es" title="404">
-  <section class="section nf">
-    <div class="container nf__inner">
+  <section class="nf">
+    <div class="panel nf__panel">
       <Isotipo class="nf__iso" />
-      <p class="label">Error 404</p>
-      <h1>Esta página no existe.</h1>
-      <p class="muted" lang="en">This page doesn't exist.</p>
+      <p class="nf__label mono">Error 404</p>
+      <h1>Esta página <em>no existe.</em></h1>
+      <p class="nf__en" lang="en">This page doesn't exist.</p>
       <div class="nf__actions">
-        <a class="btn btn--primary" href="/es/">Volver al inicio</a>
-        <a class="btn btn--glass" href="/en/" lang="en">Go to home</a>
+        <Button href="/es/">Volver al inicio</Button>
+        <Button href="/en/" variant="dark" lang="en">Go to home</Button>
       </div>
     </div>
   </section>
@@ -20,32 +21,42 @@ import Isotipo from '../components/Isotipo.astro';
 
 <style>
   .nf {
-    min-height: 70svh;
-    display: flex;
-    align-items: center;
-    text-align: center;
+    padding-top: 8px;
   }
-  .nf__inner {
+  .nf__panel {
+    min-height: calc(100svh - 120px);
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: calc(var(--header-h) + 40px) var(--gutter) 100px;
+    text-align: center;
   }
-  .nf__inner :global(.nf__iso) {
-    width: 90px;
+  .nf__panel :global(.nf__iso) {
+    width: 64px;
     height: auto;
-    margin-bottom: 2rem;
-    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .nf__label {
+    margin: 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
   }
   .nf h1 {
-    margin: 0.5rem 0;
     font-size: clamp(2.2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
+  }
+  .nf h1 em {
+    color: var(--yellow);
+  }
+  .nf__en {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.7);
   }
   .nf__actions {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: 12px;
+    margin-top: 20px;
     flex-wrap: wrap;
     justify-content: center;
   }

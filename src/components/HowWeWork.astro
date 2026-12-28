@@ -1,167 +1,174 @@
 ---
-import { t, type Lang } from '../i18n/ui';
+import Heading from './ui/Heading.astro';
+import { anchors, type Lang } from '../i18n/ui';
 
+type L = { es: string; en: string };
 interface Props {
   lang: Lang;
   data: {
-    title: { es: string; en: string };
-    text: { es: string; en: string };
-    steps: readonly { title: { es: string; en: string }; text: { es: string; en: string } }[];
+    heading: { title: L; subtitle: L; accent: L };
+    text: L;
+    steps: readonly { title: L; text: L }[];
   };
 }
 const { lang, data } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section class="how" aria-labelledby="how-title" data-how style={`--count:${data.steps.length}`}>
-  <div class="how__sticky">
-    <div class="container how__grid">
-      <div class="how__intro">
-        <p class="label">{t(lang, 'label.como')}</p>
-        <h2 id="how-title" class="section-title" data-reveal>{data.title[lang]}</h2>
-        {data.text[lang] && <p class="muted how__text" data-reveal style="--delay:0.1s">{data.text[lang]}</p>}
-      </div>
-      <ol class="how__steps">
-        {
-          data.steps.map((s, i) => (
-            <li class="step" data-step>
-              <span class="step__num">{pad(i + 1)}</span>
-              <div>
-                <h3 class="step__title">{s.title[lang]}</h3>
-                <p class="step__text">{s.text[lang]}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+<section class="how" id={anchors.como[lang]} aria-labelledby="how-title" data-how>
+  <div class="container">
+    <div class="how__head">
+      <Heading lang={lang} heading={data.heading} id="how-title" class="how__title" />
+      <p class="how__text">{data.text[lang]}</p>
     </div>
+
+    <ol class="steps">
+      {
+        data.steps.map((s, i) => (
+          <li class="step" data-step>
+            <span class="step__n mono">{pad(i + 1)}</span>
+            <h3 class="step__verb">
+              <span class="mark">{s.title[lang]}</span>
+            </h3>
+            <p class="step__text">{s.text[lang]}</p>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
   .how {
-    padding: clamp(4rem, 10vw, 7rem) 0;
+    padding: 110px 0 100px;
   }
-  .how__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
+  .how__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    margin-bottom: 56px;
+  }
+  .how :global(.how__title) {
+    font-size: 28px;
+    line-height: 1.2;
   }
   .how__text {
-    max-width: 40ch;
+    max-width: 642px;
+    margin: 0;
+    font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--ink-3);
   }
-  .how__steps {
+  .steps {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.75rem;
   }
   .step {
-    --f: 1;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1.25rem;
-    align-items: start;
-    position: relative;
-    padding: 1.25rem 1.5rem 1.25rem 1.75rem;
-    border-radius: 22px;
-    /* The step in focus turns into a glass panel. */
-    background:
-      var(--grain),
-      linear-gradient(145deg, rgba(255, 255, 255, calc(var(--f) * 0.13)), rgba(255, 255, 255, calc(var(--f) * 0.03)));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, calc(var(--f) * 0.3)),
-      inset 0 0 0 1px rgba(255, 255, 255, calc(var(--f) * 0.1)),
-      0 24px 50px -28px rgba(0, 0, 0, calc(var(--f) * 0.9));
-    opacity: calc(0.4 + var(--f) * 0.6);
-    filter: blur(calc((1 - var(--f)) * 2.5px));
-    transform-origin: left center;
-    transform: scale(calc(0.9 + var(--f) * 0.1));
+    grid-template-columns: 64px minmax(0, auto) 1fr;
+    align-items: baseline;
+    gap: 0 32px;
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--line);
   }
-  /* Yellow line next to the step in focus */
-  .step::before {
-    content: '';
-    position: absolute;
-    left: 0.65rem;
-    top: 1.4rem;
-    bottom: 1.4rem;
-    width: 3px;
-    border-radius: 3px;
-    background: var(--yellow);
-    box-shadow: 0 0 12px rgba(255, 233, 0, 0.6);
-    opacity: var(--f);
+  .step:last-child {
+    border-bottom: 1px solid var(--line);
   }
-  .step__num {
-    font-weight: 800;
-    font-size: calc(1.6rem + var(--f) * 1.6rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: var(--white);
-    min-width: 2ch;
+  .step__n {
+    font-size: 10px;
+    color: var(--ink);
   }
-  .step__title {
-    margin: 0 0 0.35rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .step__verb {
+    font-size: clamp(1.75rem, 7.4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .step__verb :global(.mark)::before {
+    height: 18px;
+    bottom: 3px;
   }
   .step__text {
     margin: 0;
-    color: var(--soft);
-    font-weight: 300;
-    line-height: 1.55;
-    max-width: 46ch;
+    max-width: 380px;
+    justify-self: end;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* Each row lights up as it reaches the reading line, and goes back when you scroll up. */
+  :global(.js-motion) .step__n {
+    color: #c4c4c0;
+    transition: color 0.6s var(--ease);
+  }
+  :global(.js-motion) .step__verb {
+    color: #c4c4c0;
+    filter: blur(5px);
+    opacity: 0.7;
+    transition:
+      color 0.7s var(--ease),
+      filter 0.8s var(--ease),
+      opacity 0.8s var(--ease);
+  }
+  :global(.js-motion) .step__verb :global(.mark) {
+    --mark-delay: 0.15s;
+  }
+  :global(.js-motion) .step__text {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.7s var(--ease) 0.2s,
+      transform 0.8s var(--ease) 0.2s;
+  }
+  :global(.js-motion) .step.is-marked .step__n {
+    color: var(--ink);
+  }
+  :global(.js-motion) .step.is-marked .step__verb {
+    color: var(--ink);
+    filter: none;
+    opacity: 1;
+  }
+  :global(.js-motion) .step.is-marked .step__text {
+    opacity: 1;
+    transform: none;
   }
 
   @media (max-width: 860px) {
-    .how__grid {
-      grid-template-columns: 1fr;
+    .how {
+      padding: 80px 0;
     }
-  }
-
-  /* Desktop: the section stays fixed and the focus moves from step to step with the scroll. */
-  @media (min-width: 861px) {
-    :global(.js-motion) .how {
-      height: calc(var(--count) * 70svh + 100svh);
-      padding: 0;
+    .how__head {
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 36px;
     }
-    :global(.js-motion) .how__sticky {
-      position: sticky;
-      top: var(--header-h);
-      height: calc(100svh - var(--header-h));
-      display: flex;
-      align-items: center;
+    .step {
+      grid-template-columns: 40px 1fr;
+      gap: 10px 12px;
     }
-  }
-  :global(.js-motion) .step {
-    --f: 0;
+    .step__text {
+      grid-column: 2;
+      justify-self: start;
+    }
   }
 </style>
 
 <script>
-  import { onFrame, stickyProgress, motionEnabled, clamp } from '../scripts/motion';
+  import { onFrame, motionEnabled } from '../scripts/motion';
 
-  const section = document.querySelector<HTMLElement>('[data-how]');
-  if (section && motionEnabled()) {
-    const steps = [...section.querySelectorAll<HTMLElement>('[data-step]')];
-    const n = steps.length;
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
+  if (steps.length && motionEnabled()) {
+    // A row turns on when its top + 35 % of its height passes 72 % of the screen.
     onFrame(() => {
-      if (innerWidth > 860) {
-        // Progress 0..1 maps to positions 0..n-1: each step is in focus around its own stop.
-        const pos = clamp(stickyProgress(section)) * (n - 1);
-        steps.forEach((s, i) => s.style.setProperty('--f', String(clamp(1 - Math.abs(pos - i)))));
-      } else {
-        // Mobile: the step closest to the middle of the screen is in focus.
-        const mid = innerHeight / 2;
-        steps.forEach((s) => {
-          const r = s.getBoundingClientRect();
-          const d = Math.abs(r.top + r.height / 2 - mid) / (innerHeight * 0.35);
-          s.style.setProperty('--f', String(clamp(1 - d)));
-        });
-      }
+      const line = innerHeight * 0.72;
+      steps.forEach((s) => {
+        const r = s.getBoundingClientRect();
+        s.classList.toggle('is-marked', r.top + r.height * 0.35 < line);
+      });
     });
   }
 </script>

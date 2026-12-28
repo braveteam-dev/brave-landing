@@ -48,3 +48,28 @@ export function stickyProgress(el: HTMLElement) {
   const travel = rect.height - innerHeight;
   return travel > 0 ? -rect.top / travel : 0;
 }
+
+/**
+ * Hover effects that also play with the keyboard, and on touch screens play once when the
+ * element comes into view (design note V19). The element gets `.is-active` while it plays.
+ */
+export function playOnHover(el: HTMLElement, play: () => void, stop: () => void) {
+  el.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && play());
+  el.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && stop());
+  el.addEventListener('focusin', play);
+  el.addEventListener('focusout', (e) => {
+    if (!el.contains(e.relatedTarget as Node)) stop();
+  });
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+  }
+}

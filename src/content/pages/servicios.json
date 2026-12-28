@@ -1,35 +1,53 @@
 {
-  "title": {
-    "es": "Te acompañamos en la etapa en la que estés.",
-    "en": "We're with you at whatever stage you're in."
+  "heading": {
+    "title": {
+      "es": "Te acompañamos",
+      "en": "We're with you"
+    },
+    "subtitle": {
+      "es": "en la etapa ",
+      "en": "at whatever stage "
+    },
+    "accent": {
+      "es": "en la que estés",
+      "en": "you're in"
+    }
   },
   "cards": [
     {
       "title": {
-        "es": "Dale forma a tu idea.",
-        "en": "Shape your idea."
+        "es": "Dale forma a ",
+        "en": "Give shape to "
+      },
+      "accent": {
+        "es": "tu idea.",
+        "en": "your idea."
       },
       "text": {
         "es": "Si tenés una idea o detectaste una necesidad, te ayudamos a definir qué resolver primero y a convertirlo en un producto digital.",
         "en": "If you have an idea or spotted a need, we help you decide what to solve first and turn it into a digital product."
       },
       "cta": {
-        "es": "Contanos tu idea",
-        "en": "Tell us your idea"
+        "es": "Empecemos",
+        "en": "Let's start"
       }
     },
     {
       "title": {
-        "es": "Hacé crecer el producto que ya tenés.",
-        "en": "Grow the product you already have."
+        "es": "Hacé crecer el producto ",
+        "en": "Grow the product "
+      },
+      "accent": {
+        "es": "que ya tenés.",
+        "en": "you already have."
       },
       "text": {
-        "es": "Partimos de lo que ya construiste y de cómo se usa para decidir qué mejorar, qué sumar y cómo hacerlo más fácil de usar.",
-        "en": "We start from what you've already built and how it's used to decide what to improve, what to add and how to make it easier to use."
+        "es": "Partimos de lo que ya construiste para definir con vos qué mejorar, qué sumar y cómo darle el próximo impulso.",
+        "en": "We start from what you've already built to decide with you what to improve, what to add and how to give it its next push."
       },
       "cta": {
-        "es": "Contanos tu desafío",
-        "en": "Tell us your challenge"
+        "es": "Sigamos",
+        "en": "Let's keep going"
       }
     }
   ]

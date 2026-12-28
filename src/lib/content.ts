@@ -14,6 +14,7 @@ export const isProduction = branch === 'main';
 
 export const getSettings = () => reader.singletons.ajustes.readOrThrow();
 export const getHero = () => reader.singletons.portada.readOrThrow();
+export const getAbout = () => reader.singletons.somos.readOrThrow();
 export const getProjectsSection = () => reader.singletons.seccionProyectos.readOrThrow();
 export const getHowWeWork = () => reader.singletons.comoTrabajamos.readOrThrow();
 export const getServices = () => reader.singletons.servicios.readOrThrow();

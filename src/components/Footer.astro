@@ -1,0 +1,76 @@
+---
+import Isotipo from './Isotipo.astro';
+import { t, homePath, type Lang } from '../i18n/ui';
+import { getSettings } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  onHome?: boolean;
+}
+const { lang, onHome = false } = Astro.props;
+const settings = await getSettings();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <a href={onHome ? '#top' : homePath(lang)} class="footer__brand" aria-label={t(lang, 'a11y.home')}>
+      <Isotipo class="footer__iso" />
+      <span>brave</span>
+    </a>
+    <p class="footer__links mono">
+      {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
+      {settings.instagram && <a href={settings.instagram} target="_blank" rel="noopener">Instagram</a>}
+      {settings.linkedin && <a href={settings.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+    </p>
+    <p class="footer__legal mono">
+      {settings.legal?.[lang] ? `${settings.legal[lang]} · ` : ''}© {year}
+    </p>
+  </div>
+</footer>
+
+<style>
+  /* ---------- Footer (on the light page, below the last panel) ---------- */
+  .footer {
+    color: rgba(17, 17, 17, 0.78);
+  }
+  .footer__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+    border-top: 1px solid rgba(17, 17, 17, 0.18);
+  }
+  .footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+  }
+  .footer__brand :global(.footer__iso) {
+    width: 13px;
+    height: 16px;
+  }
+  .footer p {
+    margin: 0;
+    font-size: 11px;
+  }
+  .footer__links {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer__links a {
+    text-decoration: none;
+  }
+  .footer__links a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+</style>
