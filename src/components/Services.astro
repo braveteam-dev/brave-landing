@@ -1,166 +1,198 @@
 ---
-import { t, anchors, type Lang } from '../i18n/ui';
+import Heading from './ui/Heading.astro';
+import Button from './ui/Button.astro';
+import { anchors, type Lang } from '../i18n/ui';
 
+type L = { es: string; en: string };
 interface Props {
   lang: Lang;
   data: {
-    title: { es: string; en: string };
-    cards: readonly { title: { es: string; en: string }; text: { es: string; en: string }; cta: { es: string; en: string } }[];
+    heading: { title: L; subtitle: L; accent: L };
+    cards: readonly { title: L; accent: L; text: L; cta: L }[];
   };
   href: string;
 }
 const { lang, data, href } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section class="section services" id={anchors.servicios[lang]} aria-labelledby="services-title">
-  <div class="container">
-    <p class="label">{t(lang, 'label.servicios')}</p>
-    <h2 id="services-title" class="section-title" data-reveal>{data.title[lang]}</h2>
-    <div class="services__grid">
-      <span class="orb orb--yellow orb--float services__orb" aria-hidden="true"></span>
-      <span class="orb orb--silver orb--float services__orb2" aria-hidden="true"></span>
-      {
-        data.cards.map((c, i) => (
-          <article class="scard glass" data-reveal={i % 2 ? 'right' : 'left'} style={`--delay:${i * 0.12}s`}>
-            <div class="scard__body">
-              <span class="scard__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="scard__title">{c.title[lang]}</h3>
-              <p class="scard__text">{c.text[lang]}</p>
-            </div>
-            <a class="btn btn--primary btn--sm scard__cta" href={href}>
-              {c.cta[lang]} <span aria-hidden="true">→</span>
-            </a>
-          </article>
-        ))
-      }
+<section class="services" id={anchors.servicios[lang]} aria-labelledby="services-title">
+  <div class="panel services__panel">
+    <div class="container">
+      <Heading lang={lang} heading={data.heading} id="services-title" class="services__title" />
+      <div class="services__grid" data-services>
+        {
+          data.cards.map((c, i) => (
+            <article class="service" data-service>
+              <span class="service__light" aria-hidden="true" />
+              <span class="service__n" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <div class="service__body">
+                <h3 class="service__title">
+                  {c.title[lang]}
+                  {c.accent[lang] && <em>{c.accent[lang]}</em>}
+                </h3>
+                <p class="service__text">{c.text[lang]}</p>
+                <Button href={href} class="service__cta">
+                  {c.cta[lang]}
+                </Button>
+              </div>
+            </article>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
 
 <style>
+  .services {
+    padding-top: 8px;
+  }
+  .services__panel {
+    padding: 110px 0 152px;
+  }
+  .services :global(.services__title) {
+    text-align: center;
+    margin-bottom: 56px;
+  }
   .services__grid {
+    display: flex;
+    gap: 16px;
+  }
+  .service {
+    --x: 50%;
+    --y: 50%;
     position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-top: 2.5rem;
-  }
-  @media (max-width: 760px) {
-    .services__grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  /* Spheres behind the cards: the frosted glass blurs them. */
-  .services__orb {
-    width: clamp(200px, 26vw, 340px);
-    left: 38%;
-    top: -6%;
-  }
-  @media (max-width: 760px) {
-    .services__orb {
-      width: 200px;
-      left: auto;
-      right: -60px;
-      top: 32%;
-    }
-  }
-  .services__orb2 {
-    width: clamp(110px, 12vw, 170px);
-    right: -3%;
-    bottom: -12%;
-    animation-delay: -4s;
-  }
-  .scard {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: var(--radius);
-    padding: clamp(1.75rem, 3.5vw, 2.75rem);
-    min-height: 320px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 460px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 32px;
+    padding: 36px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition:
+      flex-grow 0.7s var(--ease),
+      border-color 0.5s var(--ease);
   }
-  /* Yellow halo that expands from the corner on hover or keyboard focus. */
-  .scard::before {
-    content: '';
+  /* Soft white light that follows the cursor inside the card. */
+  .service__light {
     position: absolute;
-    z-index: -1;
-    width: 140%;
-    aspect-ratio: 1;
-    left: -20%;
-    top: 45%;
+    left: var(--x);
+    top: var(--y);
+    width: 520px;
+    height: 420px;
+    translate: -50% -50%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 233, 0, 0.22), rgba(255, 233, 0, 0) 60%);
-    transform: scale(0.35);
-    opacity: 0.5;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), transparent);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+  }
+  .service__n {
+    font-size: clamp(5rem, 10vw, 8.125rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
     transition:
-      transform 0.7s var(--ease),
-      opacity 0.7s var(--ease);
+      color 0.5s var(--ease),
+      -webkit-text-stroke-color 0.5s var(--ease);
   }
-  .scard__num {
-    display: block;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-bottom: 1rem;
+  .service__body {
+    position: relative;
   }
-  .scard__title {
-    margin: 0 0 0.75rem;
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+  .service__title {
+    font-size: clamp(1.75rem, 3vw, 2.125rem);
     line-height: 1.1;
+    color: var(--white);
   }
-  .scard__text {
-    margin: 0;
-    color: var(--soft);
-    font-weight: 300;
-    line-height: 1.6;
-    max-width: 42ch;
+  .service__title em {
+    color: var(--yellow);
   }
-  .scard__body,
-  .scard__cta {
-    transition:
-      transform 0.5s var(--ease),
-      opacity 0.5s var(--ease);
+  .service__text {
+    max-width: 460px;
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.7);
   }
-  .scard__cta {
-    align-self: flex-start;
+  .service :global(.service__cta) {
+    margin-top: 24px;
+    min-height: 52px;
+    padding-left: 24px;
+  }
+  .service :global(.service__cta .btn__circle) {
+    width: 40px;
+    height: 40px;
   }
 
-  /* On devices with a mouse, the CTA appears on hover and the text moves up to make room. */
-  @media (hover: hover) and (pointer: fine) {
-    .scard__body {
-      transform: translateY(2.25rem);
-    }
-    .scard__cta {
-      opacity: 0;
-      transform: translateY(1rem);
-    }
-    .scard:hover .scard__body,
-    .scard:focus-within .scard__body {
-      transform: none;
-    }
-    .scard:hover .scard__cta,
-    .scard:focus-within .scard__cta {
-      opacity: 1;
-      transform: none;
-    }
+  /* Active card (hover or focus): it widens, its number fills in yellow and the button shows. */
+  .service.is-active {
+    flex-grow: 1.6;
+    border-color: rgba(255, 233, 0, 0.45);
   }
-  .scard:hover::before,
-  .scard:focus-within::before {
-    transform: scale(1);
+  .services__grid:has(.is-active) .service:not(.is-active) {
+    flex-grow: 0.75;
+  }
+  .service.is-active .service__light {
     opacity: 1;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .scard__body,
-    .scard__cta {
-      transform: none !important;
-      opacity: 1 !important;
+  .service.is-active .service__n {
+    color: var(--yellow);
+    -webkit-text-stroke-color: var(--yellow);
+  }
+  :global(.js-motion) .service :global(.service__cta) {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.4s var(--ease),
+      translate 0.4s var(--ease),
+      background-color 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  :global(.js-motion) .service.is-active :global(.service__cta) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 860px) {
+    .services__panel {
+      padding: 80px 0 110px;
+    }
+    .services__grid {
+      flex-direction: column;
+    }
+    .service,
+    .service.is-active,
+    .services__grid:has(.is-active) .service:not(.is-active) {
+      flex-grow: 1;
+      min-height: 380px;
+      padding: 28px;
     }
   }
 </style>
+
+<script>
+  import { playOnHover } from '../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('[data-service]').forEach((card) => {
+    playOnHover(
+      card,
+      () => card.classList.add('is-active'),
+      () => card.classList.remove('is-active'),
+    );
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${e.clientX - r.left}px`);
+      card.style.setProperty('--y', `${e.clientY - r.top}px`);
+    });
+  });
+</script>

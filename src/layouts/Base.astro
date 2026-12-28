@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import Isotipo from '../components/Isotipo.astro';
+import Button from '../components/ui/Button.astro';
+import Footer from '../components/Footer.astro';
 import { langs, sections, t, homePath, sectionHref, type Lang } from '../i18n/ui';
 import { getSettings, contactHref, branch, isProduction } from '../lib/content';
 
@@ -12,17 +14,19 @@ interface Props {
   alternates?: Record<Lang, string>;
   /** The landing links its menu to in-page anchors; other pages link back to the landing. */
   onHome?: boolean;
+  /** The landing draws the footer inside its last dark panel. */
+  footerInside?: boolean;
 }
-const { lang, title, description, alternates, onHome = false } = Astro.props;
+const { lang, title, description, alternates, onHome = false, footerInside = false } = Astro.props;
 const settings = await getSettings();
 const cta = contactHref(settings, lang);
-const isWhatsapp = cta.startsWith('https://wa.me');
 
 const pageTitle = title ? `${title} · ${settings.siteName}` : `${settings.siteName} · Tech studio`;
 const altPath = (l: Lang) => alternates?.[l] ?? homePath(l);
 const year = new Date().getFullYear();
 const navLabel = (s: (typeof sections)[number], long = false) =>
   s === 'nosotros' && long ? t(lang, 'nav.nosotros.long') : t(lang, `nav.${s}`);
+const headerCta = settings.headerCta?.[lang] || settings.ctaLabel[lang];
 ---
 
 <!doctype html>
@@ -33,13 +37,13 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
     {!isProduction && <meta name="robots" content="noindex, nofollow" />}
     <title>{pageTitle}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#090909" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {langs.map((l) => <link rel="alternate" hreflang={l} href={altPath(l)} />)}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Roboto+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -61,19 +65,10 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
     }
   </head>
   <body>
-    <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
     <a class="skip" href="#main">{t(lang, 'a11y.skip')}</a>
-    {
-      !isProduction && (
-        <div class="env-banner">
-          {t(lang, 'env.test')}
-          {branch ? ` · ${branch}` : ' · local'}
-        </div>
-      )
-    }
 
-    <header class="header">
-      <div class="header__inner glass">
+    <header class="header" data-header>
+      <div class="header__inner">
         <a href={onHome ? '#top' : homePath(lang)} class="brand" aria-label={t(lang, 'a11y.home')}>
           <Isotipo class="brand__iso" />
           <span class="brand__word">brave</span>
@@ -81,37 +76,35 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
 
         <nav class="nav" aria-label={t(lang, 'a11y.menu')}>
           <ul>
-            {sections.map((s) => <li><a href={sectionHref(lang, s, onHome)}>{navLabel(s)}</a></li>)}
+            {sections.map((s) => <li><a class="mono" href={sectionHref(lang, s, onHome)}>{navLabel(s)}</a></li>)}
           </ul>
         </nav>
 
-        <div class="header__end">
-          <div class="lang" role="group" aria-label={t(lang, 'a11y.lang')}>
-            {
-              langs.map((l) => (
+        <div class="lang mono" role="group" aria-label={t(lang, 'a11y.lang')}>
+          {
+            langs.map((l, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true">/</span>}
                 <a href={altPath(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
                   {l.toUpperCase()}
                 </a>
-              ))
-            }
-          </div>
-          <a class="btn btn--glass header__cta" href={cta} rel={isWhatsapp ? 'noopener' : undefined}>
-            {settings.ctaLabel[lang]}
-          </a>
-          <button
-            class="menu-btn"
-            type="button"
-            aria-expanded="false"
-            aria-controls="mobile-menu"
-            data-open-label={t(lang, 'a11y.openMenu')}
-            data-close-label={t(lang, 'a11y.closeMenu')}
-            aria-label={t(lang, 'a11y.openMenu')}
-          >
-            <span></span><span></span>
-          </button>
+              </>
+            ))
+          }
         </div>
+        <Button href={cta} class="header__cta">{headerCta}</Button>
+        <button
+          class="menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-open-label={t(lang, 'a11y.openMenu')}
+          data-close-label={t(lang, 'a11y.closeMenu')}
+          aria-label={t(lang, 'a11y.openMenu')}
+        >
+          <span></span><span></span>
+        </button>
       </div>
-
     </header>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
@@ -120,49 +113,36 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
           sections.map((s, i) => (
             <li>
               <a href={sectionHref(lang, s, onHome)}>
-                <span class="mobile-menu__n">{String(i + 1).padStart(2, '0')}.</span>
+                <span class="mobile-menu__n mono">{String(i + 1).padStart(2, '0')}</span>
                 {navLabel(s, true)}
               </a>
             </li>
           ))
         }
       </ol>
-      <a class="btn btn--primary" href={cta} rel={isWhatsapp ? 'noopener' : undefined}>
-        {settings.ctaLabel[lang]}
-      </a>
-      <div class="mobile-menu__foot muted">
-        <p>
-          {settings.instagram && <a href={settings.instagram} rel="noopener">Instagram</a>}
-          {settings.instagram && settings.linkedin && ' · '}
-          {settings.linkedin && <a href={settings.linkedin} rel="noopener">LinkedIn</a>}
-        </p>
-        <p>{settings.legal?.[lang] ? `${settings.legal[lang]} · ` : ''}© {year}</p>
-      </div>
+      <Button href={cta}>{settings.ctaLabel[lang]}</Button>
     </div>
 
     <main id="main">
       <slot />
     </main>
 
-    <footer class="footer">
-      <div class="container footer__inner">
-        <a href={onHome ? '#top' : homePath(lang)} class="brand" aria-label={t(lang, 'a11y.home')}>
-          <Isotipo class="brand__iso" />
-          <span class="brand__word">brave</span>
-        </a>
-        <p class="footer__links">
-          {settings.instagram && <a href={settings.instagram} rel="noopener">Instagram</a>}
-          {settings.instagram && settings.linkedin && <span aria-hidden="true"> · </span>}
-          {settings.linkedin && <a href={settings.linkedin} rel="noopener">LinkedIn</a>}
-          {settings.email && (settings.instagram || settings.linkedin) && <span aria-hidden="true"> · </span>}
-          {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
-        </p>
-        <p class="footer__legal muted">
-          {settings.legal?.[lang] ? `${settings.legal[lang]} · ` : ''}© {year} {settings.siteName}.{' '}
-          {t(lang, 'footer.rights')}
-        </p>
-      </div>
-    </footer>
+    {
+      !footerInside && (
+        <div class="page-end">
+          <Footer lang={lang} onHome={onHome} />
+        </div>
+      )
+    }
+
+    {
+      !isProduction && (
+        <div class="env-badge mono" aria-hidden="true">
+          {t(lang, 'env.test')}
+          {branch ? ` · ${branch}` : ' · local'}
+        </div>
+      )
+    }
 
     <script>
       import '../scripts/site';
@@ -172,153 +152,136 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
 
 <style>
   .skip {
-    position: absolute;
-    left: 16px;
+    position: fixed;
+    left: 12px;
     top: -60px;
     z-index: 100;
     background: var(--yellow);
-    color: var(--black);
+    color: var(--ink);
     padding: 0.5rem 1rem;
     border-radius: 999px;
     font-weight: 700;
+    text-decoration: none;
   }
   .skip:focus {
     top: 12px;
   }
 
-  .env-banner {
+  /* Small badge so nobody confuses the test site with the real one. */
+  .env-badge {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 70;
+    padding: 6px 12px;
+    border-radius: 999px;
     background: var(--yellow);
-    color: var(--black);
-    padding: 3px 16px;
-    font: 700 11px/1.4 var(--font);
-    text-align: center;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    color: var(--ink);
+    font-size: 10px;
+    pointer-events: none;
   }
 
+  /* ---------- Fixed menu: transparent over the hero, dark bar once you scroll ---------- */
   .header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    height: var(--header-h);
-    padding: 10px var(--gutter) 0;
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 60;
+    color: var(--white);
+    border-radius: var(--radius);
+    transition:
+      background-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
   }
-  /* Floating glass capsule */
+  .header.is-scrolled,
+  :global(body.menu-open) .header {
+    background: rgba(9, 9, 9, 0.84);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.6);
+  }
   .header__inner {
     display: flex;
     align-items: center;
-    gap: 2rem;
-    height: calc(var(--header-h) - 14px);
-    padding: 0 8px 0 22px;
-    max-width: 1360px;
-    margin: 0 auto;
-    border-radius: 999px;
-    background: var(--grain), linear-gradient(145deg, rgba(40, 40, 40, 0.55), rgba(10, 10, 10, 0.45));
+    gap: 32px;
+    height: var(--header-h);
+    padding: 0 22px 0 32px;
   }
-
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 10px;
+    color: inherit;
     text-decoration: none;
-    color: var(--white);
-    flex-shrink: 0;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: -0.04em;
   }
   .brand :global(.brand__iso) {
-    width: 24px;
-    height: 30px;
+    width: 18px;
+    height: 23px;
   }
-  /* Logotype: Open Sans Extra Bold with -80 tracking, as the brandbook defines it. */
-  .brand__word {
-    font-weight: 800;
-    font-size: 1.6rem;
-    letter-spacing: -0.08em;
-    line-height: 1;
-    padding-right: 0.08em;
+  .nav {
+    flex: 1;
   }
-
   .nav ul {
     list-style: none;
-    display: flex;
-    gap: 1.75rem;
     margin: 0;
     padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
   }
   .nav a {
     position: relative;
     text-decoration: none;
-    font-size: 0.95rem;
-    color: var(--soft);
-    transition: color 0.3s var(--ease);
+    padding: 6px 0;
   }
   .nav a::after {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -6px;
-    height: 2px;
-    border-radius: 2px;
+    bottom: 0;
+    height: 1px;
     background: var(--yellow);
     transform: scaleX(0);
+    transform-origin: left;
     transition: transform 0.4s var(--ease);
   }
-  .nav a:hover {
-    color: var(--white);
-  }
-  .nav a:hover::after {
+  .nav a:hover::after,
+  .nav a:focus-visible::after {
     transform: scaleX(1);
   }
-
-  .header__end {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
   .lang {
     display: flex;
-    padding: 3px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.55);
   }
   .lang a {
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
     text-decoration: none;
-    color: var(--muted);
   }
-  .lang a[aria-current='true'] {
-    background: linear-gradient(180deg, #ffffff, #dcdcdc);
-    color: var(--black);
-    box-shadow:
-      inset 0 1px 0 #fff,
-      0 4px 14px -4px rgba(255, 255, 255, 0.45);
+  .lang a[aria-current='true'],
+  .lang a:hover {
+    color: var(--white);
   }
 
   .menu-btn {
     display: none;
+    position: relative;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 0;
-    background: var(--glass-strong);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.4);
     cursor: pointer;
-    position: relative;
   }
   .menu-btn span {
     position: absolute;
     left: 13px;
     right: 13px;
+    top: 50%;
     height: 2px;
     border-radius: 2px;
     background: var(--white);
@@ -328,7 +291,7 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
     transform: translateY(-4px);
   }
   .menu-btn span:last-child {
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
   .menu-btn[aria-expanded='true'] span:first-child {
     transform: rotate(45deg);
@@ -337,29 +300,19 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
     transform: rotate(-45deg);
   }
 
-  main {
-    isolation: isolate;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .header__inner,
-    .mobile-menu {
-      background: #111;
-    }
-  }
   .mobile-menu {
     position: fixed;
-    z-index: 45;
-    inset: var(--header-h) 0 0;
+    z-index: 55;
+    inset: 0;
+    padding: calc(var(--header-h) + 40px) 28px 32px;
     background:
-      var(--grain),
-      radial-gradient(60% 40% at 90% 10%, rgba(255, 233, 0, 0.14), transparent 70%),
-      rgba(8, 8, 8, 0.72);
-    -webkit-backdrop-filter: blur(34px) saturate(160%);
-    backdrop-filter: blur(34px) saturate(160%);
-    padding: 2rem 28px 1.5rem;
+      radial-gradient(90% 50% at 50% 115%, var(--spotlight)),
+      var(--panel);
+    color: var(--white);
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    align-items: flex-start;
+    gap: 2.5rem;
     overflow-y: auto;
   }
   .mobile-menu[hidden] {
@@ -369,6 +322,7 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
     list-style: none;
     margin: 0;
     padding: 0;
+    align-self: stretch;
   }
   .mobile-menu li {
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -376,74 +330,36 @@ const navLabel = (s: (typeof sections)[number], long = false) =>
   .mobile-menu li a {
     display: flex;
     align-items: baseline;
-    gap: 1.25rem;
-    padding: 1rem 0;
-    font-size: 1.75rem;
-    font-weight: 800;
+    gap: 16px;
+    padding: 18px 0;
+    font-size: 2rem;
+    letter-spacing: -0.04em;
     text-decoration: none;
   }
   .mobile-menu__n {
-    font-size: 1rem;
     color: var(--yellow);
-  }
-  .mobile-menu .btn {
-    align-self: flex-start;
-  }
-  .mobile-menu__foot {
-    margin-top: auto;
-    font-size: 0.875rem;
-  }
-  .mobile-menu__foot p {
-    margin: 0.25rem 0;
+    font-size: 11px;
   }
 
   @media (max-width: 960px) {
     .nav,
-    .header__cta {
+    .header :global(.header__cta) {
       display: none;
     }
     .menu-btn {
-      display: block;
+      display: inline-block;
     }
-    .header__end {
-      gap: 0.75rem;
+    .header__inner {
+      gap: 20px;
+      padding: 0 12px 0 20px;
+      height: 64px;
+    }
+    .lang {
+      margin-left: auto;
     }
   }
 
-  .footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    background: var(--grain), linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
-    -webkit-backdrop-filter: var(--blur);
-    backdrop-filter: var(--blur);
-    padding: 2rem 0;
-    font-size: 0.9rem;
-  }
-  .footer__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 2.5rem;
-  }
-  .footer p {
-    margin: 0;
-  }
-  .footer__links a {
-    text-decoration: none;
-  }
-  .footer__links a:hover {
-    color: var(--yellow);
-  }
-  .footer__legal {
-    margin-left: auto !important;
-    font-size: 0.85rem;
-  }
-  @media (max-width: 720px) {
-    .footer__inner {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .footer__legal {
-      margin-left: 0 !important;
-    }
+  .page-end {
+    padding: 0 calc(8px + var(--gutter)) 32px;
   }
 </style>

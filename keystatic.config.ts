@@ -34,6 +34,24 @@ const imageWithAlt = (label: string, directory: string) =>
     { label },
   );
 
+// Section titles follow the same pattern in the whole landing: a first line, and a second line
+// in gray that ends with a word or phrase in italics (e.g. "y" + "por qué").
+const heading = (label: string) =>
+  fields.object(
+    {
+      title: localizedText('Primera línea'),
+      subtitle: localizedText('Segunda línea · parte en gris', {
+        required: false,
+        description: 'Puede quedar vacía.',
+      }),
+      accent: localizedText('Segunda línea · final en itálica', {
+        required: false,
+        description: 'Va en itálica, a continuación de la parte en gris.',
+      }),
+    },
+    { label },
+  );
+
 // Deployed sites (test.brave.ar, brave.ar) save through Keystatic Cloud, which commits to GitHub.
 // `astro dev` writes the content files directly (local mode). This file also runs in the browser,
 // so it reads the mode through import.meta.env.
@@ -45,6 +63,7 @@ export default config({
     navigation: {
       'Secciones de la landing': [
         'portada',
+        'somos',
         'seccionProyectos',
         'comoTrabajamos',
         'servicios',
@@ -61,21 +80,30 @@ export default config({
       path: 'src/content/pages/portada',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título', { description: 'Ej.: "Somos BRAVE."' }),
-        lead: localizedText('Propuesta de valor', { multiline: true }),
-        leadStrong: localizedText('Final destacado de la propuesta', {
-          description: 'Va en negrita, a continuación de la propuesta.',
+        title: localizedText('Titular', { description: 'Ej.: "Productos digitales que"' }),
+        words: fields.array(localizedText('Final del titular'), {
+          label: 'Finales que van cambiando',
+          description: 'Se muestran de a uno, en amarillo e itálica, cada 2,2 segundos.',
+          itemLabel: (props) => props.fields.es.value || 'Final',
         }),
-        text: localizedText('Bajada', { multiline: true }),
-        tagline: localizedText('Frase fija debajo de la animación'),
+        leadStrong: localizedText('Bajada · comienzo en negrita', { description: 'Ej.: "Somos BRAVE"' }),
+        text: localizedText('Bajada · resto del texto', { multiline: true }),
+      },
+    }),
+    somos: singleton({
+      label: '2 · Somos BRAVE',
+      path: 'src/content/pages/somos',
+      format: { data: 'json' },
+      schema: {
+        heading: heading('Título'),
       },
     }),
     seccionProyectos: singleton({
-      label: '2 · Proyectos (textos)',
+      label: '3 · Proyectos (textos)',
       path: 'src/content/pages/proyectos',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título de la sección'),
+        heading: heading('Título de la sección'),
         relatedTitle: localizedText('Título de "otros casos" en la página de cada caso'),
         caseCta: localizedText('Frase final de cada caso', {
           description: 'Ej.: "¿Tenés un desafío parecido?"',
@@ -83,15 +111,15 @@ export default config({
       },
     }),
     comoTrabajamos: singleton({
-      label: '3 · Cómo trabajamos',
+      label: '4 · Cómo trabajamos',
       path: 'src/content/pages/como-trabajamos',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título'),
+        heading: heading('Título'),
         text: localizedText('Texto', { multiline: true }),
         steps: fields.array(
           fields.object({
-            title: localizedText('Paso'),
+            title: localizedText('Verbo', { description: 'Ej.: "Escuchamos."' }),
             text: localizedText('Descripción', { multiline: true }),
           }),
           { label: 'Pasos', itemLabel: (props) => props.fields.title.fields.es.value || 'Paso' },
@@ -99,14 +127,15 @@ export default config({
       },
     }),
     servicios: singleton({
-      label: '4 · Servicios',
+      label: '5 · Servicios',
       path: 'src/content/pages/servicios',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título'),
+        heading: heading('Título'),
         cards: fields.array(
           fields.object({
-            title: localizedText('Título de la tarjeta'),
+            title: localizedText('Título de la tarjeta · parte normal'),
+            accent: localizedText('Título de la tarjeta · final en amarillo', { required: false }),
             text: localizedText('Texto', { multiline: true }),
             cta: localizedText('Texto del botón'),
           }),
@@ -115,24 +144,35 @@ export default config({
       },
     }),
     equipo: singleton({
-      label: '5 · Quién está detrás',
+      label: '6 · Quiénes somos',
       path: 'src/content/pages/equipo',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título'),
-        name: fields.text({ label: 'Nombre', validation: { isRequired: true } }),
-        role: localizedText('Rol'),
-        bio: localizedText('Texto', { multiline: true }),
-        photo: imageWithAlt('Foto', 'equipo'),
-        talkLabel: localizedText('Texto del botón para escribir'),
+        label: localizedText('Rótulo', { description: 'Ej.: "Quiénes somos"' }),
+        title: localizedText('Título · primera línea'),
+        accent: localizedText('Título · segunda línea en itálica'),
+        text: localizedText('Texto', { multiline: true }),
+        linkedinLabel: localizedText('Texto del botón de LinkedIn', {
+          description: 'El botón aparece cuando cargás el LinkedIn en Ajustes generales.',
+        }),
+        chat: fields.object(
+          {
+            first: localizedText('Mensaje 1 (de la persona)'),
+            second: localizedText('Mensaje 2 (de BRAVE)'),
+            closingStart: localizedText('Mensaje final · comienzo', { description: 'Ej.: "Lo decidimos"' }),
+            closingHighlight: localizedText('Mensaje final · palabra resaltada', { description: 'Ej.: "juntos"' }),
+            closingEnd: localizedText('Mensaje final · cierre', { required: false, description: 'Ej.: "."' }),
+          },
+          { label: 'Charla' },
+        ),
       },
     }),
     contacto: singleton({
-      label: '6 · Contacto',
+      label: '7 · Contacto',
       path: 'src/content/pages/contacto',
       format: { data: 'json' },
       schema: {
-        title: localizedText('Título'),
+        title: localizedText('Título grande', { description: 'Ej.: "HABLEMOS"' }),
         text: localizedText('Texto', { multiline: true }),
       },
     }),
@@ -143,6 +183,7 @@ export default config({
       schema: {
         siteName: fields.text({ label: 'Nombre del sitio', defaultValue: 'BRAVE' }),
         ctaLabel: localizedText('Botón principal', { description: 'Ej.: "Agendá una charla"' }),
+        headerCta: localizedText('Botón del menú', { description: 'Ej.: "Contactanos"' }),
         whatsapp: fields.text({
           label: 'WhatsApp',
           description:

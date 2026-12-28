@@ -4,6 +4,10 @@
     "es": "Agendá una charla",
     "en": "Book a chat"
   },
+  "headerCta": {
+    "es": "Contactanos",
+    "en": "Contact us"
+  },
   "whatsapp": "",
   "whatsappMessage": {
     "es": "¡Hola BRAVE! Quiero contarles sobre mi proyecto.",

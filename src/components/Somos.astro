@@ -1,0 +1,697 @@
+---
+import Heading from './ui/Heading.astro';
+import Icon from './ui/Icon.astro';
+import { t, anchors, sectionHref, type Lang } from '../i18n/ui';
+import type { Project } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  heading: {
+    title: { es: string; en: string };
+    subtitle: { es: string; en: string };
+    accent: { es: string; en: string };
+  };
+  projects: Project[];
+}
+const { lang, heading, projects } = Astro.props;
+
+// Deck of the first four projects. Colors and angles come from the design.
+const deck = projects.slice(0, 4);
+const deckColors = ['#2a2a2a', '#3a3a39', '#f3f3f1', '#606060'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const views = ['owner', 'team', 'client'] as const;
+---
+
+<section class="somos" id={anchors.nosotros[lang]} aria-labelledby="somos-title" data-somos>
+  <div class="container">
+    <Heading lang={lang} heading={heading} id="somos-title" class="somos__title" mark />
+
+    <div class="bento">
+      <!-- 1 · Projects: a deck that fans out -->
+      <a class="card card--dark card--deck" href={sectionHref(lang, 'proyectos')} data-card="deck">
+        <span class="card__eyebrow mono">{t(lang, 'somos.projects.label')}</span>
+        <span class="card__big">
+          {pad(projects.length)} {t(lang, 'somos.projects.count')}
+          <em>{t(lang, 'somos.projects.accent')}</em>
+        </span>
+        <span class="deck" aria-hidden="true">
+          {
+            deck.map((p, i) => (
+              <span class="deck__card" style={`--i:${i};--bg:${deckColors[i]}`} data-light={i === 2 ? '' : undefined}>
+                {p.cover.src && <img src={p.cover.src} alt="" loading="lazy" />}
+                <span class="deck__name">{p.name}</span>
+              </span>
+            ))
+          }
+        </span>
+        <span class="card__link mono">
+          {t(lang, 'somos.projects.cta')} <Icon name="arrow-down" />
+        </span>
+      </a>
+
+      <!-- 2 · Tailor-made: each person sees what they need -->
+      <div class="card card--white card--custom" data-card="custom" tabindex="0">
+        <h3 class="card__title">{t(lang, 'somos.custom.title')}</h3>
+        <p class="card__text card__text--gray">{t(lang, 'somos.custom.text')}</p>
+        <div class="screen" role="group" aria-label={t(lang, 'somos.custom.views')}>
+          <div class="pills">
+            {
+              views.map((v, i) => (
+                <button class="pill mono" type="button" data-view={v} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {t(lang, `somos.custom.${v}`)}
+                </button>
+              ))
+            }
+          </div>
+          <div class="view is-current" data-view-panel="owner">
+            <span class="view__label mono">{t(lang, 'somos.custom.ownerLabel')}</span>
+            <span class="view__value">$ 128.400</span>
+            <span class="bars" aria-hidden="true"><i style="--h:44%"></i><i style="--h:72%"></i><i style="--h:56%"></i><i style="--h:100%"></i></span>
+          </div>
+          <div class="view" data-view-panel="team" hidden>
+            <span class="view__label mono">{t(lang, 'somos.custom.teamLabel')}</span>
+            <span class="view__list"><span>09:00 · Cancha 1</span><span>14:30 · Cancha 3</span><span>19:00 · Cancha 2</span></span>
+          </div>
+          <div class="view" data-view-panel="client" hidden>
+            <span class="view__label mono">{t(lang, 'somos.custom.clientLabel')}</span>
+            <span class="view__value">{t(lang, 'somos.custom.clientValue')}</span>
+            <span class="view__ok"><span aria-hidden="true">✓</span> {t(lang, 'somos.custom.clientStatus')}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 · Open it and go: understood from the first use -->
+      <div class="card card--yellow card--onboarding" data-card="onboarding" tabindex="0">
+        <h3 class="card__title">{t(lang, 'somos.onboarding.title')}</h3>
+        <p class="card__text">{t(lang, 'somos.onboarding.text')}</p>
+        <div class="onboarding" aria-hidden="true">
+          <span class="onboarding__hello">{t(lang, 'somos.onboarding.hello')}</span>
+          <span class="onboarding__btn mono">
+            <span class="onboarding__start">{t(lang, 'somos.onboarding.start')}</span>
+            <span class="onboarding__ready">{t(lang, 'somos.onboarding.ready')}</span>
+          </span>
+          <svg class="cursor" width="18" height="22" viewBox="0 0 18 22" fill="none">
+            <path d="M1.5 1.5v16l4.2-3.9 2.9 6.6 3-1.3-2.9-6.5H15L1.5 1.5Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4 · From pitch to first click: the process as a timeline -->
+      <a class="card card--dark card--pitch" href={sectionHref(lang, 'como')} data-card="pitch">
+        <span class="card__title">
+          {t(lang, 'somos.pitch.title')}<em>{t(lang, 'somos.pitch.accent')}</em>
+        </span>
+        <span class="card__corner mono">{t(lang, 'somos.pitch.link')} <Icon name="arrow-down" /></span>
+        <span class="timeline" aria-hidden="true">
+          <span class="timeline__base"></span>
+          <span class="timeline__fill"></span>
+          {
+            (['idea', 'sketch', 'prototype', 'live'] as const).map((k, i) => (
+              <span class="timeline__step" style={`--i:${i}`} data-first={i === 0 ? '' : undefined}>
+                <span class="timeline__dot"></span>
+                <span class="timeline__label mono">{t(lang, `somos.pitch.${k}`)}</span>
+              </span>
+            ))
+          }
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .somos {
+    padding: 110px 0 90px;
+  }
+  .somos :global(.somos__title) {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 56px;
+  }
+  .somos :global(.somos__title .heading__sub) {
+    font-weight: 400;
+  }
+  .somos :global(.somos__title em) {
+    color: var(--ink);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: 396fr 344fr 344fr;
+    grid-template-rows: 300px 250px;
+    gap: 18px;
+  }
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    padding: 26px;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      translate 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+  .card:focus-visible {
+    outline-offset: 4px;
+  }
+  /* All cards: lift 4px and gain a shadow. */
+  .card.is-active {
+    translate: 0 -4px;
+    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45);
+  }
+  .card--dark {
+    background: #111;
+    color: var(--white);
+  }
+  .card--white {
+    background: var(--white);
+  }
+  .card--yellow {
+    background: var(--yellow);
+  }
+  .card--deck {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .card--pitch {
+    grid-column: span 2;
+  }
+  .card__eyebrow {
+    font-size: 10px;
+    opacity: 0.55;
+  }
+  .card__big {
+    margin-top: 12px;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .card__big em {
+    display: block;
+    color: #a6a6a6;
+  }
+  .card__title {
+    display: block;
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .card__title em {
+    color: var(--yellow);
+  }
+  .card__text {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .card__text--gray {
+    color: var(--gray);
+  }
+  .card__link,
+  .card__corner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .card__link {
+    margin-top: auto;
+  }
+  .card__corner {
+    position: absolute;
+    top: 34px;
+    right: 26px;
+    color: var(--yellow);
+  }
+
+  /* ---- Deck ---- */
+  .deck {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+  }
+  .deck__card {
+    --rest: calc(-7deg + var(--i) * 4.3deg);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 118px;
+    height: 156px;
+    margin: -78px 0 0 -59px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.6);
+    transform: rotate(var(--rest));
+    transition: transform 0.75s var(--ease);
+    transition-delay: calc(var(--i) * 0.04s);
+  }
+  .deck__card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .deck__name {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .deck__card[data-light] .deck__name {
+    color: var(--ink);
+  }
+  /* Fan positions from the hover state in Figma. */
+  .card--deck.is-active .deck__card:nth-child(1) {
+    transform: translate(-138px, 22px) rotate(-14deg);
+  }
+  .card--deck.is-active .deck__card:nth-child(2) {
+    transform: translate(-46px, -2px) rotate(-5deg);
+  }
+  .card--deck.is-active .deck__card:nth-child(3) {
+    transform: translate(46px, -2px) rotate(5deg);
+  }
+  .card--deck.is-active .deck__card:nth-child(4) {
+    transform: translate(138px, 22px) rotate(14deg);
+  }
+
+  /* ---- Tailor-made ---- */
+  .screen {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 26px;
+    height: 140px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #f3f3f1;
+  }
+  .pills {
+    display: flex;
+    gap: 6px;
+  }
+  .pill {
+    height: 24px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 9px;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .pill[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .view {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 44px;
+    height: 84px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .view[hidden] {
+    display: none;
+  }
+  .view.is-current {
+    animation: view-in 0.45s var(--ease);
+  }
+  @keyframes view-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .view__label {
+    font-size: 9px;
+    color: var(--gray);
+  }
+  .view__value {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .view__list {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .view__ok {
+    font-size: 12px;
+  }
+  .view__ok span {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--yellow);
+    font-size: 9px;
+  }
+  .bars {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 40px;
+  }
+  .bars i {
+    width: 9px;
+    height: var(--h);
+    border-radius: 3px;
+    background: #c4c4c0;
+  }
+  .bars i:last-child {
+    background: var(--ink);
+  }
+
+  /* ---- Onboarding ---- */
+  .onboarding {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 26px;
+    height: 110px;
+    border-radius: 16px;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .onboarding__hello {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .onboarding__btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 38px;
+    border-radius: 19px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 11px;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .onboarding__btn > span {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s;
+  }
+  .onboarding__ready {
+    opacity: 0;
+  }
+  .cursor {
+    position: absolute;
+    left: 62%;
+    top: 110%;
+    opacity: 0;
+  }
+  /* 1.5 s sequence: the cursor reaches "Start", presses it and it turns into "Done". */
+  .card--onboarding.is-active .cursor {
+    animation: cursor-tap 1.5s var(--ease) forwards;
+  }
+  .card--onboarding.is-active .onboarding__btn {
+    animation: btn-press 1.5s var(--ease) forwards;
+  }
+  .card--onboarding.is-active .onboarding__start {
+    animation: swap-out 1.5s forwards;
+  }
+  .card--onboarding.is-active .onboarding__ready {
+    animation: swap-in 1.5s forwards;
+  }
+  @keyframes cursor-tap {
+    0% {
+      opacity: 0;
+      transform: translate(30px, 20px);
+    }
+    15% {
+      opacity: 1;
+    }
+    45% {
+      transform: translate(0, -44px);
+    }
+    55% {
+      transform: translate(0, -44px) scale(0.9);
+    }
+    65%,
+    100% {
+      opacity: 1;
+      transform: translate(0, -44px);
+    }
+  }
+  @keyframes btn-press {
+    0%,
+    48% {
+      transform: none;
+      background: var(--ink);
+      color: var(--white);
+    }
+    56% {
+      transform: scale(0.94);
+    }
+    70% {
+      transform: scale(1.04);
+      background: #f3f3f1;
+      color: var(--ink);
+    }
+    80%,
+    100% {
+      transform: none;
+      background: #f3f3f1;
+      color: var(--ink);
+    }
+  }
+  @keyframes swap-out {
+    0%,
+    55% {
+      opacity: 1;
+    }
+    62%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes swap-in {
+    0%,
+    58% {
+      opacity: 0;
+    }
+    66%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Timeline ---- */
+  .timeline {
+    position: absolute;
+    left: 56px;
+    right: 56px;
+    bottom: 24px;
+    height: 56px;
+  }
+  .timeline__base,
+  .timeline__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .timeline__fill {
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-mark);
+  }
+  .timeline__step {
+    position: absolute;
+    top: 0;
+    left: calc(var(--i) * 33.333%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    translate: -50% 0;
+  }
+  .timeline__dot {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #111;
+    border: 2px solid var(--gray);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+    transition-delay: calc(var(--i) * 0.4s);
+  }
+  .timeline__label {
+    font-size: 10px;
+    white-space: nowrap;
+    opacity: 0.55;
+    transition: opacity 0.3s calc(var(--i) * 0.4s);
+  }
+  .timeline__step[data-first] .timeline__dot,
+  .card--pitch.is-active .timeline__dot {
+    background: var(--yellow);
+    border-color: var(--yellow);
+  }
+  .timeline__step[data-first] .timeline__label,
+  .card--pitch.is-active .timeline__label {
+    opacity: 1;
+  }
+  .card--pitch.is-active .timeline__fill {
+    transform: none;
+  }
+  .card--pitch:not(.is-active) .timeline__dot,
+  .card--pitch:not(.is-active) .timeline__label {
+    transition-delay: 0s;
+  }
+
+  @media (max-width: 1060px) {
+    .bento {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .card--deck {
+      grid-row: auto;
+      grid-column: span 2;
+      min-height: 480px;
+    }
+    .card--custom,
+    .card--onboarding {
+      min-height: 300px;
+    }
+    .card--pitch {
+      min-height: 250px;
+    }
+  }
+  @media (max-width: 640px) {
+    .somos {
+      padding: 80px 0 60px;
+    }
+    .bento {
+      grid-template-columns: 1fr;
+    }
+    .card--deck,
+    .card--pitch {
+      grid-column: auto;
+    }
+    .card__big {
+      font-size: 34px;
+    }
+    .card__title {
+      font-size: 28px;
+    }
+    .card--pitch {
+      min-height: 230px;
+    }
+    .card__corner {
+      position: static;
+      margin-top: 10px;
+    }
+    .timeline {
+      left: 36px;
+      right: 36px;
+    }
+    .card--deck.is-active .deck__card:nth-child(1) {
+      transform: translate(-102px, 20px) rotate(-14deg);
+    }
+    .card--deck.is-active .deck__card:nth-child(2) {
+      transform: translate(-34px, -2px) rotate(-5deg);
+    }
+    .card--deck.is-active .deck__card:nth-child(3) {
+      transform: translate(34px, -2px) rotate(5deg);
+    }
+    .card--deck.is-active .deck__card:nth-child(4) {
+      transform: translate(102px, 20px) rotate(14deg);
+    }
+  }
+</style>
+
+<script>
+  import { motionEnabled, playOnHover } from '../scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-somos]');
+  if (section) {
+    // "natural." gets the highlighter when the section reaches 75 % of the screen.
+    const title = section.querySelector('.somos__title');
+    if (title) {
+      if (motionEnabled()) {
+        const io = new IntersectionObserver(
+          ([e]) => {
+            if (e.isIntersecting) {
+              title.classList.add('is-marked');
+              io.disconnect();
+            }
+          },
+          { rootMargin: '0px 0px -25% 0px' },
+        );
+        io.observe(title);
+      } else title.classList.add('is-marked');
+    }
+
+    // Tailor-made: the pills can be pressed; on hover the views rotate every 1.1 s.
+    const custom = section.querySelector<HTMLElement>('[data-card="custom"]')!;
+    const pills = [...custom.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const panels = [...custom.querySelectorAll<HTMLElement>('[data-view-panel]')];
+    const show = (i: number) => {
+      pills.forEach((p, k) => p.setAttribute('aria-pressed', String(k === i)));
+      panels.forEach((p, k) => {
+        p.hidden = k !== i;
+        p.classList.toggle('is-current', k === i);
+      });
+    };
+    pills.forEach((p, i) => p.addEventListener('click', () => show(i)));
+    let timer = 0;
+    let current = 0;
+
+    const cards = [...section.querySelectorAll<HTMLElement>('[data-card]')];
+    cards.forEach((card) => {
+      const kind = card.dataset.card;
+      playOnHover(
+        card,
+        () => {
+          card.classList.add('is-active');
+          if (kind === 'custom' && motionEnabled() && !timer) {
+            timer = window.setInterval(() => show((current = (current + 1) % panels.length)), 1100);
+          }
+        },
+        () => {
+          card.classList.remove('is-active');
+          if (kind === 'custom') {
+            clearInterval(timer);
+            timer = 0;
+            show((current = 0));
+          }
+        },
+      );
+    });
+  }
+</script>

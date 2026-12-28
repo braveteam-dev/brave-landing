@@ -1,7 +1,17 @@
 {
-  "title": {
-    "es": "Mirá lo que hicimos y por qué.",
-    "en": "See what we built, and why."
+  "heading": {
+    "title": {
+      "es": "Mirá lo que hicimos",
+      "en": "See what we built"
+    },
+    "subtitle": {
+      "es": "y ",
+      "en": "and "
+    },
+    "accent": {
+      "es": "por qué",
+      "en": "why"
+    }
   },
   "relatedTitle": {
     "es": "Mirá qué más hicimos",

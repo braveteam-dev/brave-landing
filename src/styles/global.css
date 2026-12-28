@@ -1,56 +1,36 @@
 /*
- * BRAVE brand tokens (Brandbook 01_07): black, gray #606060, white and yellow #ffe900.
- * Yellow is "purely attentional": calls to action, halos and small highlights only.
- * Gray #606060 has 3.3:1 contrast on black, so body copy on dark uses --muted (8:1).
+ * BRAVE · landing, design "versión 19".
+ * Light page (#F3F3F1 → #ECECEA) with dark rounded panels that have a soft white light at the bottom.
+ * Brand colors: black, gray #606060, white and yellow #ffe900 (yellow = attention: CTAs, accents,
+ * highlighter). Headings in Open Sans, labels and buttons in Roboto Mono.
  */
 :root {
-  --black: #000000;
-  --bg: #050505;
-  --ink: #0e0e0e;
+  --page: #f0f0ee;
+  --ink: #111111;
+  --ink-2: #333333;
+  --ink-3: #555555;
   --gray: #606060;
-  --muted: #a8a8a8;
-  --soft: #d6d6d6;
+  --soft-gray: #a6a6a6;
+  --line: rgba(17, 17, 17, 0.12);
+  --panel: #090909;
   --white: #ffffff;
   --yellow: #ffe900;
 
-  /* Frosted glass surfaces.
-   * A glass panel = translucent gradient fill + light edge (brighter on the top-left, where the
-   * light comes from) + inner highlight + soft drop shadow + a blur of whatever is behind it. */
-  --glass: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.07));
-  --glass-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.1));
-  --glass-line: rgba(255, 255, 255, 0.16);
-  --glass-edge: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.6),
-    rgba(255, 255, 255, 0.1) 30%,
-    rgba(255, 255, 255, 0.04) 60%,
-    rgba(255, 255, 255, 0.28)
-  );
-  --glass-glow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -18px 40px -24px rgba(255, 255, 255, 0.14),
-    0 24px 60px -24px rgba(0, 0, 0, 0.75);
-  --blur: blur(26px) saturate(160%);
-  /* Fine grain so the glass reads as frosted instead of a flat tint. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-
   --font: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --radius: 28px;
-  --radius-sm: 18px;
-  --container: 1200px;
+  --mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 24px;
+  --container: 1120px;
   --gutter: clamp(16px, 4vw, 40px);
-  --header-h: 76px;
+  --header-h: 80px;
+  /* Base curve of the whole site, and the one used by the highlighters. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
+  --ease-mark: cubic-bezier(0.65, 0, 0.35, 1);
 
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass: linear-gradient(#141414, #141414);
-    --glass-strong: linear-gradient(#1c1c1c, #1c1c1c);
-    --glass-line: #3a3a3a;
-    --glass-edge: linear-gradient(#3a3a3a, #3a3a3a);
-    --grain: none;
-    --blur: none;
-  }
+  /* White light coming from below the dark panels. */
+  --spotlight:
+    rgba(237, 237, 235, 1) 0%, rgba(198, 198, 195, 0.95) 16%, rgba(158, 158, 156, 0.9) 32%,
+    rgba(129, 129, 127, 0.825) 39.5%, rgba(99, 99, 98, 0.75) 47%, rgba(70, 70, 69, 0.675) 54.5%,
+    rgba(41, 41, 41, 0.6) 62%, rgba(8, 8, 8, 0) 100%;
 }
 
 *,
@@ -61,8 +41,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
   scroll-padding-top: var(--header-h);
-  background: var(--bg);
+  background: linear-gradient(180deg, #f3f3f1, #ececea) fixed var(--page);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -74,9 +55,8 @@ body {
   margin: 0;
   font-family: var(--font);
   font-weight: 400;
-  color: var(--white);
-  /* No background here: it lives on <html>, so the fixed ambient lights can sit behind the content. */
-  line-height: 1.6;
+  color: var(--ink);
+  line-height: 1.55;
   overflow-x: clip;
 }
 
@@ -93,61 +73,31 @@ a {
 :focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 800;
+  margin: 0;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5em;
+  letter-spacing: -0.045em;
 }
 
 p {
   margin: 0 0 1em;
 }
 
+em {
+  font-style: italic;
+}
+
 .container {
   width: 100%;
-  max-width: var(--container);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter);
-}
-
-.section {
-  padding: clamp(72px, 10vw, 128px) 0;
-  position: relative;
-}
-
-.section-title {
-  font-size: clamp(1.9rem, 4.2vw, 3rem);
-  max-width: 22ch;
-}
-
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-}
-.label::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 12px rgba(255, 233, 0, 0.7);
-}
-
-.muted {
-  color: var(--muted);
 }
 
 .sr-only {
@@ -159,250 +109,185 @@ p {
   white-space: nowrap;
 }
 
-/* ---------- Ambient light: blurred brand-colored lights behind everything, so the glass has
- * something to refract. They drift very slowly. ---------- */
-.ambient {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ambient span {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.55;
-  animation: drift 38s ease-in-out infinite alternate;
-}
-.ambient span:nth-child(1) {
-  width: 46vmax;
-  height: 46vmax;
-  right: -14vmax;
-  top: -12vmax;
-  background: radial-gradient(circle, rgba(255, 233, 0, 0.32), transparent 65%);
-}
-.ambient span:nth-child(2) {
-  width: 40vmax;
-  height: 40vmax;
-  left: -16vmax;
-  top: 30vh;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 65%);
-  animation-duration: 46s;
-  animation-direction: alternate-reverse;
-}
-.ambient span:nth-child(3) {
-  width: 36vmax;
-  height: 36vmax;
-  right: 10vw;
-  bottom: -18vmax;
-  background: radial-gradient(circle, rgba(140, 140, 140, 0.3), transparent 65%);
-  animation-duration: 52s;
-}
-@keyframes drift {
-  to {
-    transform: translate(-6vw, 8vh) scale(1.12);
-  }
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* ---------- Spheres: glossy 3D balls placed behind glass panels ---------- */
-.orb {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
-  aspect-ratio: 1;
-}
-.orb--yellow {
-  background: radial-gradient(
-    circle at 32% 28%,
-    #fffbd1 0%,
-    #fff27a 10%,
-    #ffe900 34%,
-    #c9b500 66%,
-    #4a4200 100%
-  );
-  box-shadow:
-    0 0 120px rgba(255, 233, 0, 0.35),
-    inset -30px -40px 80px rgba(0, 0, 0, 0.35);
-}
-.orb--silver {
-  background: radial-gradient(
-    circle at 32% 28%,
-    #ffffff 0%,
-    #e6e6e6 14%,
-    #a9a9a9 40%,
-    #606060 72%,
-    #1a1a1a 100%
-  );
-  box-shadow:
-    0 0 100px rgba(255, 255, 255, 0.14),
-    inset -30px -40px 80px rgba(0, 0, 0, 0.45);
-}
-.orb--float {
-  animation: float 9s ease-in-out infinite alternate;
-}
-@keyframes float {
-  to {
-    transform: translateY(-24px);
-  }
-}
-
-/* ---------- Glass surface ---------- */
-.glass {
+/* ---------- Dark panel with light from below ---------- */
+.panel {
   position: relative;
-  /* The dark base keeps text readable (4.5:1 or more) even over a bright sphere. */
-  background: var(--grain), var(--glass), rgba(8, 8, 8, 0.38);
-  border: 1px solid transparent;
-  box-shadow: var(--glass-glow);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+  margin: 0 8px;
   border-radius: var(--radius);
-}
-/* Light edge: a 1px gradient ring, brighter where the light hits. */
-.glass::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--glass-edge);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+  overflow: hidden;
+  color: var(--white);
+  background:
+    radial-gradient(70% 75% at 50% 115%, var(--spotlight)),
+    var(--panel);
 }
 
-/* ---------- Buttons: glossy pills. The fill grows from the center on hover. ---------- */
+/* ---------- Section titles: first line + gray line ending in italics ---------- */
+.heading {
+  font-size: clamp(2rem, 4.2vw, 2.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.heading__line {
+  display: block;
+}
+.heading__sub {
+  display: block;
+  color: var(--soft-gray);
+}
+.heading em {
+  font-style: italic;
+}
+.panel .heading__sub {
+  color: #a8a8a6;
+}
+.panel .heading em {
+  color: var(--yellow);
+}
+
+/* ---------- Buttons: pills with a round arrow at the end ---------- */
 .btn {
-  --btn-fill: var(--white);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding: 0 1.75rem;
-  border: 0;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 6px 6px 22px;
   border-radius: 999px;
-  font: 700 0.95rem/1 var(--font);
+  border: 1px solid transparent;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
+    background-color 0.35s var(--ease),
     color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
     box-shadow 0.35s var(--ease),
-    transform 0.35s var(--ease);
+    translate 0.35s var(--ease);
 }
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--btn-fill);
-  transform: scale(0, 1);
+.btn__circle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
   transition: transform 0.45s var(--ease);
 }
-/* Gloss: a soft highlight across the top half, like light on a glass pill. */
-.btn::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 6%;
-  right: 6%;
-  top: 1px;
-  height: 52%;
-  border-radius: 999px 999px 60% 60% / 999px 999px 100% 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
-  opacity: 0.55;
-  pointer-events: none;
+.btn__circle svg {
+  width: 14px;
+  height: 14px;
 }
-.btn:hover::before,
-.btn:focus-visible::before {
-  transform: scale(1, 1);
-}
-.btn:hover,
-.btn:focus-visible {
-  transform: translateY(-1px);
+.btn:hover .btn__circle,
+.btn:focus-visible .btn__circle {
+  transform: rotate(45deg);
 }
 
+/* Primary: yellow, black circle with a yellow arrow. */
 .btn--primary {
-  background: linear-gradient(180deg, #fff6a0 0%, #ffe900 42%, #f2dc00 100%);
-  color: var(--black);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -3px 8px rgba(120, 100, 0, 0.35),
-    0 0 0 1px rgba(255, 233, 0, 0.55),
-    0 14px 40px -8px rgba(255, 233, 0, 0.55);
+  background: var(--yellow);
+  color: var(--ink);
+}
+.btn--primary .btn__circle {
+  background: var(--ink);
+  color: var(--yellow);
 }
 .btn--primary:hover,
 .btn--primary:focus-visible {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -3px 8px rgba(120, 100, 0, 0.25),
-    0 0 0 1px rgba(255, 233, 0, 0.7),
-    0 18px 50px -6px rgba(255, 233, 0, 0.7);
+  box-shadow: 0 10px 30px -10px rgba(255, 233, 0, 0.7);
 }
 
-.btn--glass {
-  --btn-fill: rgba(255, 255, 255, 0.94);
-  background: var(--glass-strong);
+/* Dark: translucent black, for dark panels. */
+.btn--dark {
+  background: rgba(0, 0, 0, 0.41);
+  border-color: rgba(255, 255, 255, 0.14);
   color: var(--white);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 -10px 20px -10px rgba(255, 255, 255, 0.2),
-    0 12px 32px -10px rgba(0, 0, 0, 0.8),
-    0 10px 36px -14px rgba(255, 255, 255, 0.25);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
 }
-.btn--glass:hover,
-.btn--glass:focus-visible {
-  color: var(--black);
+.btn--dark .btn__circle {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
 }
-
-.btn--sm {
-  min-height: 44px;
-  padding: 0 1.25rem;
-  font-size: 0.875rem;
+.btn--dark:hover,
+.btn--dark:focus-visible {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.btn--dark:hover .btn__circle,
+.btn--dark:focus-visible .btn__circle {
+  background: var(--ink);
+  color: var(--yellow);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .ambient,
-  .btn::after {
-    display: none;
-  }
+/* Outline: for the light page. */
+.btn--outline {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn--outline .btn__circle {
+  background: var(--ink);
+  color: var(--white);
+}
+.btn--outline:hover,
+.btn--outline:focus-visible {
+  background: var(--ink);
+  color: var(--white);
+}
+.btn--outline:hover .btn__circle,
+.btn--outline:focus-visible .btn__circle {
+  background: var(--yellow);
+  color: var(--ink);
 }
 
-/* ---------- Motion language ----------
- * Signature: section titles go from blurred to sharp when they enter the screen.
- * Without JavaScript or with "reduce motion", everything is shown in its final state.
- */
+/* ---------- Yellow highlighter that paints a word from left to right ---------- */
+.mark {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -3px;
+  right: -3px;
+  bottom: 0.06em;
+  height: 0.36em;
+  border-radius: 3px;
+  background: var(--yellow);
+  transform-origin: left center;
+}
+.js-motion .mark::before {
+  transform: scaleX(0);
+  transition: transform 0.9s var(--ease-mark) var(--mark-delay, 0s);
+}
+.js-motion .is-marked .mark::before,
+.js-motion .mark.is-marked::before {
+  transform: scaleX(1);
+}
+
+/* ---------- Generic entrance: blurred → sharp ---------- */
 .js-motion [data-reveal] {
   opacity: 0;
-  filter: blur(14px);
-  transform: translateY(18px);
+  filter: blur(10px);
+  transform: translateY(16px);
   transition:
     opacity 0.9s var(--ease),
     filter 0.9s var(--ease),
     transform 0.9s var(--ease);
   transition-delay: var(--delay, 0s);
 }
-.js-motion [data-reveal='left'] {
-  transform: translateX(-80px);
-}
-.js-motion [data-reveal='right'] {
-  transform: translateX(80px);
-}
 .js-motion [data-reveal].is-visible {
   opacity: 1;
-  filter: blur(0);
+  filter: none;
   transform: none;
 }
 

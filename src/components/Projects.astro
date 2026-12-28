@@ -1,18 +1,28 @@
 ---
-import ProjectArt from './ProjectArt.astro';
+import Heading from './ui/Heading.astro';
+import Icon from './ui/Icon.astro';
 import { t, projectPath, anchors, type Lang } from '../i18n/ui';
 import type { Project } from '../lib/content';
 
 interface Props {
   lang: Lang;
-  title: string;
+  heading: {
+    title: { es: string; en: string };
+    subtitle: { es: string; en: string };
+    accent: { es: string; en: string };
+  };
   projects: Project[];
 }
-const { lang, title, projects } = Astro.props;
+const { lang, heading, projects } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 const total = pad(projects.length);
-// Each card is a tinted glass sheet, cycling through the brand palette: yellow, pearl, graphite, silver.
-const tints = ['255, 233, 0', '255, 255, 255', '96, 96, 96', '200, 200, 200'];
+// The ring needs at least 8 slots to look full, so short lists repeat (copies are decorative).
+const copies = projects.length > 0 ? Math.max(1, Math.ceil(8 / projects.length)) : 0;
+const slots = Array.from({ length: projects.length * copies }, (_, i) => ({
+  p: projects[i % projects.length],
+  i: i % projects.length,
+  copy: i >= projects.length,
+}));
 ---
 
 <section
@@ -22,207 +32,241 @@ const tints = ['255, 233, 0', '255, 255, 255', '96, 96, 96', '200, 200, 200'];
   data-projects
   style={`--count:${projects.length}`}
 >
-  <div class="projects__sticky">
-    <div class="container projects__head">
-      <p class="label">{t(lang, 'label.proyectos')}</p>
-      <h2 id="projects-title" class="section-title" data-reveal>{title}</h2>
-    </div>
+  <div class="panel projects__panel">
+    <div class="projects__sticky">
+      <Heading lang={lang} heading={heading} id="projects-title" class="projects__title" />
 
-    <ol class="projects__list" data-helix>
-      {
-        projects.map((p, i) => (
-          <li class="pcard" data-card={i} style={`--tint:${tints[i % tints.length]}`}>
-            <a class="pcard__link glass" href={projectPath(lang, p.slug)}>
-              <div class="pcard__media">
-                <ProjectArt
-                  src={p.cover.src}
-                  alt={p.cover.alt[lang]}
-                  name={p.name}
-                  showName={false}
-                />
-              </div>
-              <div class="pcard__body">
-                <span class="pcard__count">
-                  {pad(i + 1)} / {total}
+      <div class="ring" data-ring>
+        {
+          slots.map(({ p, i, copy }) => (
+            <a
+              class="case"
+              href={projectPath(lang, p.slug)}
+              data-slot
+              data-case={i}
+              aria-hidden={copy ? 'true' : undefined}
+              tabindex={copy ? -1 : undefined}
+            >
+              {p.cover.src ? (
+                <img class="case__img" src={p.cover.src} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span class="case__photo">{t(lang, 'project.photo')}</span>
+              )}
+              <span class="case__n mono">
+                {pad(i + 1)} / {total}
+              </span>
+              <span class="case__plate">
+                <span class="case__text">
+                  <span class="case__name">{p.name}</span>
+                  <span class="case__summary">{p.summary[lang]}</span>
                 </span>
-                <h3 class="pcard__name">{p.name}</h3>
-                <p class="pcard__summary">{p.summary[lang]}</p>
-                <span class="btn btn--glass btn--sm pcard__cta">
-                  {t(lang, 'project.see')} <span aria-hidden="true">→</span>
+                <span class="case__go">
+                  <Icon name="arrow" />
                 </span>
-              </div>
+              </span>
             </a>
-          </li>
-        ))
-      }
-    </ol>
+          ))
+        }
+      </div>
 
-    <div class="projects__dots" aria-hidden="true">
-      {projects.map((_, i) => <span class="dot" data-dot={i} />)}
+      <div class="selector" role="group" aria-label={t(lang, 'nav.proyectos')}>
+        {
+          projects.map((p, i) => (
+            <button class="selector__pill mono" type="button" data-go={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {p.name}
+            </button>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .projects {
-    position: relative;
-    padding: clamp(4rem, 10vw, 7rem) 0;
+    padding-top: 8px;
   }
-  .projects__head {
-    margin-bottom: 2.5rem;
+  .projects__panel {
+    overflow: clip;
+  }
+  .projects__sticky {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 110px var(--gutter) 100px;
+  }
+  .projects :global(.projects__title) {
+    text-align: center;
   }
 
-  /* Simple version (no JavaScript or reduced motion): a grid of cards. */
-  .projects__list {
-    list-style: none;
-    margin: 0 auto;
-    padding: 0 var(--gutter);
+  /* Without animation: a row of cards you can swipe. */
+  .ring {
+    display: flex;
+    gap: 16px;
+    width: 100%;
     max-width: var(--container);
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
   }
-  .pcard__link {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+  .case {
+    position: relative;
+    flex: none;
+    width: min(520px, 82vw);
+    aspect-ratio: 520 / 440;
     border-radius: var(--radius);
-    color: inherit;
-    text-decoration: none;
-    background:
-      var(--grain),
-      linear-gradient(160deg, rgba(var(--tint), 0.34), rgba(var(--tint), 0.08) 45%, rgba(255, 255, 255, 0.04) 70%, rgba(var(--tint), 0.16));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      inset 0 -30px 60px -40px rgba(var(--tint), 0.5),
-      0 30px 70px -30px rgba(0, 0, 0, 0.9),
-      0 20px 60px -30px rgba(var(--tint), 0.45);
-    transition: box-shadow 0.4s var(--ease);
-  }
-  .pcard__link:hover,
-  .pcard__link:focus-visible {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      inset 0 -30px 60px -40px rgba(var(--tint), 0.7),
-      0 30px 70px -30px rgba(0, 0, 0, 0.9),
-      0 20px 70px -20px rgba(var(--tint), 0.7);
-  }
-  .pcard__media {
-    aspect-ratio: 16 / 10;
-    border-radius: calc(var(--radius) - 10px);
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-      0 10px 30px -12px rgba(0, 0, 0, 0.6);
-    margin: 10px 10px 0;
     overflow: hidden;
+    scroll-snap-align: center;
+    text-decoration: none;
+    color: var(--white);
+    background: linear-gradient(160deg, #545454, #121212);
   }
-  .pcard__body {
-    padding: 1.25rem 1.5rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    flex: 1;
-  }
-  .pcard__count {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--muted);
-  }
-  .pcard__name {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .pcard__summary {
-    margin: 0 0 0.75rem;
-    color: var(--soft);
-    font-weight: 300;
-    line-height: 1.5;
-  }
-  .pcard__cta {
-    margin-top: auto;
-    align-self: flex-start;
-  }
-  .projects__dots {
+  .case[aria-hidden='true'] {
     display: none;
   }
+  .case__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .case__photo {
+    position: absolute;
+    top: 22px;
+    left: 24px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .case__n {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .case__plate {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.4s var(--ease);
+  }
+  .case__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+  .case__name {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .case__summary {
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .case__go {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(17, 17, 17, 0.2);
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease),
+      transform 0.45s var(--ease);
+  }
+  .case:hover .case__go,
+  .case:focus-visible .case__go {
+    background: var(--yellow);
+    color: var(--ink);
+    transform: rotate(45deg);
+  }
 
-  /* ---------- Helix (JavaScript on, motion allowed) ---------- */
+  .selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .selector__pill {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    cursor: pointer;
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease);
+  }
+  .selector__pill:hover {
+    color: var(--white);
+  }
+  .selector__pill[aria-pressed='true'] {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  /* ---------- With animation: a ring of cards that turns with the scroll ---------- */
   :global(.js-motion) .projects {
-    /* About one screen of scroll per project, plus room for the spiral to keep turning out. */
-    height: calc((var(--count) + 0.6) * 100svh);
-    padding: 0;
+    /* About one screen per case. */
+    height: calc(var(--count) * 85vh + 100vh);
+  }
+  :global(.js-motion) .projects__panel {
+    position: sticky;
+    top: 8px;
+    height: calc(100svh - 16px);
   }
   :global(.js-motion) .projects__sticky {
-    position: sticky;
-    top: var(--header-h);
-    height: calc(100svh - var(--header-h));
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    padding-top: clamp(1.5rem, 4vh, 3rem);
+    height: 100%;
+    justify-content: center;
+    gap: clamp(20px, 3.5vh, 40px);
+    padding: calc(var(--header-h) + 8px) var(--gutter) 32px;
   }
-  :global(.js-motion) .projects__head {
-    margin-bottom: 0;
+  :global(.js-motion) .ring {
+    --card-w: min(520px, 78vw, calc((100svh - 330px) * 520 / 440));
     position: relative;
-    z-index: 2;
-  }
-  :global(.js-motion) .projects__list {
     display: block;
-    position: relative;
-    flex: 1;
-    max-width: none;
+    overflow: visible;
+    height: calc(var(--card-w) * 440 / 520);
     padding: 0;
-    perspective: 1400px;
-    perspective-origin: 50% 40%;
+    perspective: 1700px;
   }
-  :global(.js-motion) .pcard {
+  :global(.js-motion) .case {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: min(440px, 78vw);
-    transform-style: preserve-3d;
-    will-change: transform, opacity, filter;
+    top: 0;
+    width: var(--card-w);
+    margin-left: calc(var(--card-w) / -2);
+    display: block;
+    will-change: transform, opacity;
   }
-  :global(.js-motion) .pcard__media {
-    aspect-ratio: 16 / 11;
+  :global(.js-motion) .case:not(.is-front) .case__plate {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  :global(.js-motion) .pcard:not(.is-front) .pcard__link {
+  :global(.js-motion) .case:not(.is-front) {
     pointer-events: none;
-  }
-  :global(.js-motion) .projects__dots {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    position: absolute;
-    right: var(--gutter);
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.28);
-    transition:
-      height 0.35s var(--ease),
-      background 0.35s;
-  }
-  .dot.is-active {
-    height: 28px;
-    background: linear-gradient(180deg, #fff, #cfcfcf);
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
-  }
-
-  @media (max-width: 760px) {
-    :global(.js-motion) .pcard {
-      width: min(320px, 74vw);
-    }
-    :global(.js-motion) .pcard__summary {
-      display: none;
-    }
   }
 </style>
 
@@ -230,48 +274,112 @@ const tints = ['255, 233, 0', '255, 255, 255', '96, 96, 96', '200, 200, 200'];
   import { onFrame, stickyProgress, motionEnabled, clamp } from '../scripts/motion';
 
   const section = document.querySelector<HTMLElement>('[data-projects]');
-  if (section && motionEnabled()) {
-    const cards = [...section.querySelectorAll<HTMLElement>('[data-card]')];
-    const dots = [...section.querySelectorAll<HTMLElement>('[data-dot]')];
-    const n = cards.length;
-    // Extra turns after the last project, so the spiral keeps going while the section leaves.
-    const tail = 0.6;
-    const span = n - 1 + tail;
-    const STEP = 62; // degrees between neighbouring cards around the vertical axis
+  const ring = section?.querySelector<HTMLElement>('[data-ring]');
+  if (section && ring) {
+    const cards = [...ring.querySelectorAll<HTMLElement>('[data-slot]')];
+    const pills = [...section.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const count = pills.length;
+    const step = 360 / cards.length;
+    let active = 0;
 
-    onFrame(() => {
-      const p = stickyProgress(section);
-      const t = clamp(p) * span;
-      const mobile = innerWidth < 761;
-      const radius = mobile ? innerWidth * 0.42 : Math.min(520, innerWidth * 0.34);
-      const rise = mobile ? 70 : 110; // vertical offset per step: future cards lower, past cards higher
-      const active = Math.min(n - 1, Math.max(0, Math.round(t)));
+    const setActive = (k: number) => {
+      if (k === active) return;
+      active = k;
+      pills.forEach((p, i) => p.setAttribute('aria-pressed', String(i === k)));
+    };
 
-      cards.forEach((card, i) => {
-        const d = i - t;
-        const a = (d * STEP * Math.PI) / 180;
-        const x = Math.sin(a) * radius;
-        const z = (Math.cos(a) - 1) * radius;
-        const y = d * rise;
-        const dist = Math.abs(d);
-        const scale = 1 - Math.min(dist, 2.5) * 0.12;
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${d * STEP * 0.55}deg) scale(${scale})`;
-        card.style.opacity = String(clamp(1 - Math.max(0, dist - 0.35) * 0.45));
-        card.style.filter = dist > 0.08 ? `blur(${Math.min(dist, 2.5) * 5}px)` : '';
-        card.style.zIndex = String(100 - Math.round(dist * 10));
-        card.classList.toggle('is-front', dist < 0.5);
+    // Scroll position that puts case k in front.
+    const scrollFor = (k: number) => {
+      const top = section.getBoundingClientRect().top + scrollY;
+      const travel = section.offsetHeight - innerHeight;
+      return top + (count > 1 ? (k / (count - 1)) * travel * 0.9 + travel * 0.05 : 0);
+    };
+
+    if (!motionEnabled()) {
+      // Swipeable row: the pills scroll the row to the case.
+      pills.forEach((p, i) =>
+        p.addEventListener('click', () => {
+          cards[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          setActive(i);
+        }),
+      );
+      ring.addEventListener(
+        'scroll',
+        () => {
+          const mid = ring.scrollLeft + ring.clientWidth / 2;
+          let best = 0;
+          cards.forEach((c, i) => {
+            if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid)) best = i;
+          });
+          setActive(best % count);
+        },
+        { passive: true },
+      );
+    } else {
+      // `target` follows the scroll; when the scroll stops halfway it snaps to the nearest case.
+      // `shown` eases toward the target, so the ring never jumps.
+      let target = 0;
+      let shown = 0;
+      let idle = 0;
+      let running = false;
+      let last = 0;
+
+      const radius = () => cards[0].offsetWidth * 1.15;
+
+      const draw = () => {
+        const r = radius();
+        const ringAngle = -shown * step;
+        cards.forEach((card, i) => {
+          let rel = (((i * step + ringAngle) % 360) + 540) % 360 - 180;
+          const visible = Math.abs(rel) < step * 1.6;
+          card.style.transform = `translateZ(${-r}px) rotateY(${rel}deg) translateZ(${r}px)`;
+          card.style.opacity = visible ? String(clamp(1 - (Math.abs(rel) - step) / (step * 0.6))) : '0';
+          card.style.visibility = visible ? 'visible' : 'hidden';
+          card.classList.toggle('is-front', Math.abs(rel) < step / 2);
+        });
+        setActive(((Math.round(shown) % count) + count) % count);
+      };
+
+      const tick = (now: number) => {
+        const dt = Math.min(64, now - (last || now));
+        last = now;
+        const k = 1 - Math.exp(-dt / 90);
+        shown += (target - shown) * k;
+        if (Math.abs(target - shown) < 0.001) shown = target;
+        draw();
+        if (shown !== target) requestAnimationFrame(tick);
+        else {
+          running = false;
+          last = 0;
+        }
+      };
+      const animate = () => {
+        if (!running) {
+          running = true;
+          requestAnimationFrame(tick);
+        }
+      };
+
+      onFrame(() => {
+        const p = clamp((stickyProgress(section) - 0.05) / 0.9);
+        target = p * (count - 1);
+        animate();
+        clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          target = Math.round(target);
+          animate();
+        }, 140);
       });
-      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === active));
-    });
 
-    // Keyboard: when a card's link gets focus, scroll so that card is at the front.
-    cards.forEach((card, i) => {
-      card.querySelector('a')?.addEventListener('focus', () => {
-        const top = section.getBoundingClientRect().top + scrollY;
-        const travel = section.offsetHeight - innerHeight;
-        const target = top + (i / span) * travel;
-        if (Math.abs(scrollY - target) > 4) scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
-      });
-    });
+      pills.forEach((p, i) => p.addEventListener('click', () => scrollTo({ top: scrollFor(i), behavior: 'smooth' })));
+      // Keyboard: focusing a case brings it to the front.
+      cards.forEach((c) =>
+        c.addEventListener('focus', () => {
+          const k = Number(c.dataset.case);
+          if (k !== active) scrollTo({ top: scrollFor(k) });
+        }),
+      );
+      draw();
+    }
   }
 </script>

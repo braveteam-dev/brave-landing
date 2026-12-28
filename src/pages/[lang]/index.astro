@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
+import Somos from '../../components/Somos.astro';
 import Projects from '../../components/Projects.astro';
 import HowWeWork from '../../components/HowWeWork.astro';
 import Services from '../../components/Services.astro';
@@ -10,6 +11,7 @@ import { langs, type Lang } from '../../i18n/ui';
 import {
   getSettings,
   getHero,
+  getAbout,
   getProjectsSection,
   getHowWeWork,
   getServices,
@@ -24,9 +26,10 @@ export function getStaticPaths() {
 }
 
 const lang = Astro.params.lang as Lang;
-const [settings, hero, projectsSection, how, services, team, contact, projects] = await Promise.all([
+const [settings, hero, about, projectsSection, how, services, team, contact, projects] = await Promise.all([
   getSettings(),
   getHero(),
+  getAbout(),
   getProjectsSection(),
   getHowWeWork(),
   getServices(),
@@ -36,20 +39,15 @@ const [settings, hero, projectsSection, how, services, team, contact, projects] 
 ]);
 const href = contactHref(settings, lang);
 const ctaLabel = settings.ctaLabel[lang];
+const description = `${hero.leadStrong[lang]}${hero.text[lang]}`;
 ---
 
-<Base lang={lang} description={hero.tagline[lang]} onHome>
+<Base lang={lang} description={description} onHome footerInside>
   <Hero lang={lang} hero={hero} cta={{ href, label: ctaLabel }} />
-  {projects.length > 0 && <Projects lang={lang} title={projectsSection.title[lang]} projects={projects} />}
+  <Somos lang={lang} heading={about.heading} projects={projects} />
+  {projects.length > 0 && <Projects lang={lang} heading={projectsSection.heading} projects={projects} />}
   <HowWeWork lang={lang} data={how} />
   <Services lang={lang} data={services} href={href} />
-  <About lang={lang} team={team} href={href} linkedin={settings.linkedin} />
-  <Contact
-    lang={lang}
-    data={contact}
-    href={href}
-    ctaLabel={ctaLabel}
-    email={settings.email}
-    instagram={settings.instagram}
-  />
+  <About lang={lang} team={team} linkedin={settings.linkedin} />
+  <Contact lang={lang} data={contact} href={href} ctaLabel={ctaLabel} />
 </Base>

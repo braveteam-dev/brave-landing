@@ -1,0 +1,33 @@
+---
+import type { Lang } from '../../i18n/ui';
+
+// Section title: a first line, then a gray line that ends in italics.
+interface Props {
+  lang: Lang;
+  heading: {
+    title: { es: string; en: string };
+    subtitle: { es: string; en: string };
+    accent: { es: string; en: string };
+  };
+  as?: 'h1' | 'h2';
+  id?: string;
+  class?: string;
+  /** Wrap the italic ending in the yellow highlighter. */
+  mark?: boolean;
+}
+const { lang, heading, as: Tag = 'h2', id, class: className, mark = false } = Astro.props;
+const sub = heading.subtitle[lang];
+const accent = heading.accent[lang];
+---
+
+<Tag class:list={['heading', className]} id={id}>
+  <span class="heading__line">{heading.title[lang]}</span>
+  {
+    (sub || accent) && (
+      <span class="heading__sub">
+        {sub}
+        {accent && (mark ? <em class="mark">{accent}</em> : <em>{accent}</em>)}
+      </span>
+    )
+  }
+</Tag>
